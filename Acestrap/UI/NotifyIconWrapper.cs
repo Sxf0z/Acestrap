@@ -1,6 +1,7 @@
 ﻿using Acestrap.Integrations;
 using Acestrap.UI.Elements.About;
 using Acestrap.UI.Elements.ContextMenu;
+using Acestrap.UI.Utility;
 
 namespace Acestrap.UI
 {
@@ -19,6 +20,9 @@ namespace Acestrap.UI
         private ActivityWatcher? _activityWatcher => _watcher.ActivityWatcher;
 
         EventHandler? _alertClickHandler;
+
+        private HotkeyManager? _hotkeyManager;
+        private ShaderOverlayWindow? _shaderOverlay;
 
         public NotifyIconWrapper(Watcher watcher)
         {
@@ -40,6 +44,58 @@ namespace Acestrap.UI
 
             _menuContainer = new(_watcher);
             _menuContainer.Show();
+
+            TryInitF4Overlay();
+        }
+
+        private void TryInitF4Overlay()
+        {
+            if (!App.Settings.Prop.EnableShaderOverlayHotkey)
+            {
+                App.Logger.WriteLine("NotifyIconWrapper", "F4 visual overlay hotkey disabled in settings");
+                return;
+            }
+
+            try
+            {
+                // Use MenuContainer as HWND owner for hotkey messages (already shown, has handle).
+                _hotkeyManager = new HotkeyManager(_menuContainer);
+                if (_hotkeyManager.TryRegister(HotkeyManager.VkF4))
+                {
+                    _hotkeyManager.HotkeyPressed += (_, _) =>
+                    {
+                        try
+                        {
+                            System.Windows.Application.Current.Dispatcher.Invoke(ToggleShaderOverlay);
+                        }
+                        catch (Exception ex)
+                        {
+                            App.Logger.WriteException("NotifyIconWrapper::F4", ex);
+                        }
+                    };
+                    App.Logger.WriteLine("NotifyIconWrapper", "Registered F4 visual overlay hotkey");
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("NotifyIconWrapper::TryInitF4Overlay", ex);
+            }
+        }
+
+        private void ToggleShaderOverlay()
+        {
+            if (_disposing)
+                return;
+
+            _shaderOverlay ??= new ShaderOverlayWindow();
+
+            if (_shaderOverlay.IsVisible)
+                _shaderOverlay.Hide();
+            else
+            {
+                _shaderOverlay.Show();
+                _shaderOverlay.Activate();
+            }
         }
 
         #region Context menu
@@ -137,6 +193,25 @@ namespace Acestrap.UI
             _disposing = true;
 
             App.Logger.WriteLine("NotifyIconWrapper::Dispose", "Disposing NotifyIcon");
+
+            try
+            {
+                _hotkeyManager?.Dispose();
+                _hotkeyManager = null;
+
+                if (_shaderOverlay is not null)
+                {
+                    _menuContainer.Dispatcher.Invoke(() =>
+                    {
+                        _shaderOverlay.Close();
+                        _shaderOverlay = null;
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("NotifyIconWrapper::Dispose.Hotkey", ex);
+            }
 
             _menuContainer.Dispatcher.Invoke(_menuContainer.Close);
             _notifyIcon.Dispose();

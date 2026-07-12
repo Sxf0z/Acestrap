@@ -1,0 +1,63 @@
+<ui:UiPage x:Class="Acestrap.UI.Elements.Settings.Pages.ShadersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:resources="clr-namespace:Acestrap.Resources"
+      xmlns:controls="clr-namespace:Acestrap.UI.Elements.Controls"
+      xmlns:dmodels="clr-namespace:Acestrap.UI.ViewModels.Settings"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance dmodels:ShadersViewModel, IsDesignTimeCreatable=True}"
+      d:DesignHeight="900" d:DesignWidth="800"
+      Title="ShadersPage"
+      Scrollable="True">
+    <StackPanel Margin="0,0,14,14">
+        <TextBlock Text="Shaders &amp; visual filters" FontSize="20" FontWeight="Medium" Margin="0,0,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,16" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="{Binding SafetySummary}" />
+
+        <TextBlock Text="Detected graphics" FontSize="16" FontWeight="Medium" Margin="0,8,0,8" />
+
+        <controls:OptionControl Header="GPU" Description="{Binding GpuName}">
+            <TextBlock Text="{Binding GpuVendorLabel}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" />
+        </controls:OptionControl>
+
+        <controls:OptionControl Header="Driver version" Description="As reported by Windows (WMI).">
+            <TextBlock Text="{Binding DriverVersion}" VerticalAlignment="Center" Margin="8,0,0,0" />
+        </controls:OptionControl>
+
+        <TextBlock Text="What works on your GPU" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="{Binding VendorGuidance}" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <ui:Button Content="NVIDIA overlay docs" Margin="0,0,8,0"
+                       Command="{Binding OpenNvidiaGuideCommand}"
+                       Visibility="{Binding NvidiaButtonVisibility}" />
+            <ui:Button Content="AMD Adrenalin"
+                       Command="{Binding OpenAmdGuideCommand}"
+                       Visibility="{Binding AmdButtonVisibility}" />
+            <ui:Button Content="Intel Arc Control"
+                       Command="{Binding OpenIntelGuideCommand}"
+                       Visibility="{Binding IntelButtonVisibility}" />
+        </StackPanel>
+
+        <TextBlock Text="Acestrap F4 overlay" FontSize="16" FontWeight="Medium" Margin="0,8,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="While Roblox is running under Acestrap, press F4 to open a floating menu for visual settings. This is NOT ReShade injected into the game — changes apply through Acestrap config (usually after relaunch). Live in-game post-processing without injection requires your GPU vendor's overlay (see above)." />
+
+        <controls:OptionControl Header="Enable F4 visual overlay while Roblox is running"
+                                Description="Registers a global F4 hotkey only in the Acestrap watcher process. Does not inject into Roblox.">
+            <ui:ToggleSwitch IsChecked="{Binding EnableF4Overlay, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <ui:CardControl Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" Text="Why RoShade / inject ReShade is not built-in" TextWrapping="Wrap" />
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="ReShade-style tools load a DLL into the Roblox process and show an F4/Home overlay. Roblox Hyperion (Byfron) frequently blocks or breaks this. Bloxshade historically spoofed the game executable for NVIDIA Ansel; Roblox later blocked rename-based workarounds. Acestrap will not ship injectors or rename hacks — they break the app on updates and are the category most likely to be treated as client modification." />
+            </StackPanel>
+        </ui:CardControl>
+    </StackPanel>
+</ui:UiPage>

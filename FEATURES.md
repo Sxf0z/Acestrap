@@ -38,8 +38,11 @@ Roblox’s singleton mutex (`ROBLOX_singletonMutex`) and Hyperion-era client beh
 | Feature | Implementation | Feasibility | Risk | Status |
 |---------|----------------|-------------|------|--------|
 | Visual Effects panel | FFlag presets + UI on Engine Settings page | High | Low | **Implemented** |
-| One-click FastFlag profiles (Perf/Balanced/Quality) | Bundles of ClientAppSettings flags | High | Low | **Implemented** |
+| One-click FastFlag profiles (Perf/Balanced/Quality) | Bundles of ClientAppSettings flags | High | Low | **Removed** (poor UX; use individual controls) |
 | FPS unlock dropdown (60–360 / high cap) | `DFIntTaskSchedulerTargetFps` | High | Low | **Implemented** |
+| RoShade / inject ReShade F4 | DLL inject into Roblox process | Low (Hyperion) | High (ban/TOS) | **Not shipped** — see Phase 5 |
+| Driver overlays (NVIDIA Freestyle / AMD / Intel) | External to process | High | Low | **Guided** on Shaders page |
+| F4 Acestrap visual overlay | Global hotkey in watcher only | High | Low | **Implemented** (config for next launch) |
 | Mute death sound (oof) | Silent content swap for `ouch.ogg` / `.mp3` | High | Low | **Implemented** |
 | Quiet movement sounds | Silent land/fall/swim/water | High | Low | **Implemented** |
 | Clean cursor pack | Extra cursor preset | High | Low | **Implemented** |
@@ -80,19 +83,30 @@ Plus existing presets: MSAA, texture quality, DPI scale fix.
 
 ---
 
-## Deferred: Experimental shader integration
+## Phase 5: Shaders — what ships vs what does not
 
-**Why deferred**
+### Research (2024–2026)
 
-1. Reliable ReShade-style injection into the live Roblox process has been unreliable under Hyperion/Byfron since ~2023.
-2. Making it “reliably work” often implies techniques that look like anti-tamper evasion — explicitly out of scope for this project.
-3. Community tools (RoShade, Bloxshade / NVIDIA Ansel-based approaches) exist as separate opt-in projects; linking users there is safer than shipping a half-working injector.
+| Approach | How it works | Current status |
+|----------|--------------|----------------|
+| **ReShade / RoShade** | Injects a DLL into Roblox; F4/Home in-game menu | Frequently broken by Hyperion; not whitelisted as a first-party path |
+| **Bloxshade (classic)** | Renamed RobloxPlayerBeta to spoof e.g. `eurotrucks2` for NVIDIA Ansel | Roblox blocked rename-based workarounds |
+| **NVIDIA Freestyle / driver filters** | Driver post-processing outside the Roblox process | Best “live filter” option for NVIDIA; not F4-inside-Roblox |
+| **AMD Adrenalin / Intel Arc Control** | Same idea — vendor control panels | Safe from an injection standpoint |
 
-**If revisited later**
+### Shipped in Acestrap
 
-- Opt-in only, labeled **Experimental — may stop working after a Roblox update**.
-- Prefer transparent user-visible install into the Roblox content tree (same honesty as mod packs), not concealment.
-- If the only workable path requires hiding from Hyperion → **do not ship**.
+1. **Shaders** settings tab: WMI GPU vendor detection (NVIDIA / AMD / Intel) + vendor-specific guidance.
+2. **F4 overlay** (optional, default on): while the Acestrap watcher runs with Roblox, F4 toggles a floating menu for **ClientAppSettings visual flags**. This is **not** ReShade. Effects usually need a Roblox relaunch.
+3. **Engine Settings Visual Effects** remain the supported in-app graphics knobs.
+
+### Explicitly not shipped
+
+- Injecting `dxgi.dll` / ReShade into `RobloxPlayerBeta`
+- Renaming the Roblox executable to spoof another game
+- Any technique whose purpose is to hide from Hyperion
+
+**Ban honesty:** No third-party filter can promise “cannot ban.” Driver overlays are least invasive. Injectors are the category most associated with modified-client risk; Acestrap refuses them.
 
 ---
 

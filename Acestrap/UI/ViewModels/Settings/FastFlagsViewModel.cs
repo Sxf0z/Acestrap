@@ -29,27 +29,6 @@ namespace Acestrap.UI.ViewModels.Settings
             set => App.Settings.Prop.UseFastFlagManager = value;
         }
 
-        // --- One-click profiles (most-requested Fishstrap-style feature) ---
-
-        public IEnumerable<FlagProfile> FlagProfiles => Enum.GetValues<FlagProfile>();
-
-        private FlagProfile _selectedFlagProfile = FlagProfile.Default;
-
-        public FlagProfile SelectedFlagProfile
-        {
-            get => _selectedFlagProfile;
-            set
-            {
-                if (_selectedFlagProfile == value)
-                    return;
-
-                _selectedFlagProfile = value;
-                App.FastFlags.ApplyFlagProfile(value);
-                // Refresh bound controls to match applied flags
-                RequestPageReloadEvent?.Invoke(this, EventArgs.Empty);
-            }
-        }
-
         public IEnumerable<TargetFpsMode> TargetFpsModes => Enum.GetValues<TargetFpsMode>();
 
         public TargetFpsMode SelectedTargetFpsMode

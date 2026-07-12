@@ -33,14 +33,18 @@ All notable changes for the Acestrap fork are listed here.
 
 ### Community feature pack (post-rebrand)
 
-Based on Fishstrap/Bloxstrap community demand (FPS unlock, profiles, sound mods):
-
-- **Quick Profiles**: Performance / Balanced / Quality one-click FastFlag bundles
 - **FPS unlock** dropdown: 60 / 120 / 144 / 240 / 360 / Unlimited (high cap)
 - **Mute death sound (oof)** content mod
 - **Quiet movement sounds** content mod
 - **Clean (Acestrap)** mouse cursor preset
 - Fast Flag editor shown even without Studio installed (Roblox allowlist still applies)
+
+### Shaders + cleanup
+
+- **Removed** Quick Profiles (bad UX; individual Engine Settings controls kept)
+- **Shaders** tab: detects NVIDIA / AMD / Intel and explains safe vendor overlays
+- **F4 visual overlay** while Roblox runs (Acestrap watcher) — config only, **no ReShade inject**
+- Documented why RoShade/Bloxshade-style injection is not shipped (Hyperion + ban risk)
 
 ### Phase 6 — Docs
 

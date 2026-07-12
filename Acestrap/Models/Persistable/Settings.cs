@@ -35,5 +35,11 @@ namespace Acestrap.Models.Persistable
 
         // mod preset configuration
         public bool UseDisableAppPatch { get; set; } = false;
+
+        /// <summary>
+        /// When true, the watcher process registers F4 for Acestrap's visual overlay
+        /// (not ReShade injection into Roblox).
+        /// </summary>
+        public bool EnableShaderOverlayHotkey { get; set; } = true;
     }
 }
