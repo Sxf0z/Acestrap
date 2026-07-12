@@ -80,6 +80,27 @@ namespace Acestrap.UI.ViewModels.Settings
             { @"content\sounds\impact_water.mp3",             "Sounds.Empty.mp3"    }
         });
 
+        /// <summary>
+        /// Mutes the classic death / "oof" sound (most popular single sound mod).
+        /// Uses silent audio swaps for both historic .ogg and .mp3 paths.
+        /// </summary>
+        public ModPresetTask MuteDeathSoundTask { get; } = new("MuteDeathSound", new()
+        {
+            { @"content\sounds\ouch.ogg",  "Sounds.Empty.ogg" },
+            { @"content\sounds\ouch.mp3",  "Sounds.Empty.mp3" },
+        });
+
+        /// <summary>
+        /// Quieter movement: silence land/fall/swim/water impacts while keeping footsteps/jump.
+        /// </summary>
+        public ModPresetTask QuietMovementSoundsTask { get; } = new("QuietMovementSounds", new()
+        {
+            { @"content\sounds\action_falling.mp3",   "Sounds.Empty.mp3" },
+            { @"content\sounds\action_jump_land.mp3", "Sounds.Empty.mp3" },
+            { @"content\sounds\action_swim.mp3",      "Sounds.Empty.mp3" },
+            { @"content\sounds\impact_water.mp3",     "Sounds.Empty.mp3" },
+        });
+
         public EmojiModPresetTask EmojiFontTask { get; } = new();
 
         public EnumModPresetTask<Enums.CursorType> CursorTypeTask { get; } = new("CursorType", new()
@@ -96,6 +117,13 @@ namespace Acestrap.UI.ViewModels.Settings
                 {
                     { @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",    "Cursor.From2013.ArrowCursor.png"    },
                     { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.From2013.ArrowFarCursor.png" }
+                }
+            },
+            {
+                Enums.CursorType.Clean, new()
+                {
+                    { @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",    "Cursor.Clean.ArrowCursor.png"    },
+                    { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.Clean.ArrowFarCursor.png" }
                 }
             }
         });

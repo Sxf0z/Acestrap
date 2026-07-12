@@ -31,6 +31,17 @@ All notable changes for the Acestrap fork are listed here.
 - Added **Visual Effects** section on Engine Settings: lighting technology, graphics API preference, FRM quality, target FPS, shadow intensity, disable post-FX.
 - Documented research and deferred experimental shader integration in `FEATURES.md`.
 
+### Community feature pack (post-rebrand)
+
+Based on Fishstrap/Bloxstrap community demand (FPS unlock, profiles, sound mods):
+
+- **Quick Profiles**: Performance / Balanced / Quality one-click FastFlag bundles
+- **FPS unlock** dropdown: 60 / 120 / 144 / 240 / 360 / Unlimited (high cap)
+- **Mute death sound (oof)** content mod
+- **Quiet movement sounds** content mod
+- **Clean (Acestrap)** mouse cursor preset
+- Fast Flag editor shown even without Studio installed (Roblox allowlist still applies)
+
 ### Phase 6 — Docs
 
 - `NOTICE.md` credits upstream Bloxstrap / pizzaboxer.

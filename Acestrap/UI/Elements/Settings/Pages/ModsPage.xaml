@@ -75,6 +75,18 @@
         </controls:OptionControl>
 
         <controls:OptionControl 
+            Header="{x:Static resources:Strings.Menu_Mods_Presets_MuteDeathSound_Title}" 
+            Description="{x:Static resources:Strings.Menu_Mods_Presets_MuteDeathSound_Description}">
+            <ui:ToggleSwitch IsChecked="{Binding MuteDeathSoundTask.NewState, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl 
+            Header="{x:Static resources:Strings.Menu_Mods_Presets_QuietMovement_Title}" 
+            Description="{x:Static resources:Strings.Menu_Mods_Presets_QuietMovement_Description}">
+            <ui:ToggleSwitch IsChecked="{Binding QuietMovementSoundsTask.NewState, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Mods_Presets_EmojiType_Title}" 
             Description="{x:Static resources:Strings.Menu_Mods_Presets_EmojiType_Description}">
             <ComboBox Margin="5,0,0,0" Padding="10,5,10,5" Width="220" ItemsSource="{Binding EmojiFontTask.Selections, Mode=OneTime}" Text="{Binding EmojiFontTask.NewState, Mode=TwoWay}">

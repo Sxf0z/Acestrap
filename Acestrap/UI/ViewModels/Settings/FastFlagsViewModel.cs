@@ -19,12 +19,71 @@ namespace Acestrap.UI.ViewModels.Settings
 
         public ICommand OpenFastFlagEditorCommand => new RelayCommand(OpenFastFlagEditor);
 
-        public Visibility CanShowFastFlagEditor => App.IsStudioInstalled ? Visibility.Visible : Visibility.Collapsed;
+        // Always available — users can import JSON even when Studio isn't installed.
+        // Roblox may ignore non-allowlisted flags; the editor shows an allowlist notice.
+        public Visibility CanShowFastFlagEditor => Visibility.Visible;
 
         public bool UseFastFlagManager
         {
             get => App.Settings.Prop.UseFastFlagManager;
             set => App.Settings.Prop.UseFastFlagManager = value;
+        }
+
+        // --- One-click profiles (most-requested Fishstrap-style feature) ---
+
+        public IEnumerable<FlagProfile> FlagProfiles => Enum.GetValues<FlagProfile>();
+
+        private FlagProfile _selectedFlagProfile = FlagProfile.Default;
+
+        public FlagProfile SelectedFlagProfile
+        {
+            get => _selectedFlagProfile;
+            set
+            {
+                if (_selectedFlagProfile == value)
+                    return;
+
+                _selectedFlagProfile = value;
+                App.FastFlags.ApplyFlagProfile(value);
+                // Refresh bound controls to match applied flags
+                RequestPageReloadEvent?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public IEnumerable<TargetFpsMode> TargetFpsModes => Enum.GetValues<TargetFpsMode>();
+
+        public TargetFpsMode SelectedTargetFpsMode
+        {
+            get
+            {
+                string? v = App.FastFlags.GetPreset("Rendering.TargetFps");
+                return v switch
+                {
+                    null or "" => TargetFpsMode.Automatic,
+                    "60" => TargetFpsMode.Fps60,
+                    "120" => TargetFpsMode.Fps120,
+                    "144" => TargetFpsMode.Fps144,
+                    "240" => TargetFpsMode.Fps240,
+                    "360" => TargetFpsMode.Fps360,
+                    "9999" or "10000" or "0" => TargetFpsMode.Unlimited,
+                    _ => TargetFpsMode.Automatic
+                };
+            }
+            set
+            {
+                string? fps = value switch
+                {
+                    TargetFpsMode.Automatic => null,
+                    TargetFpsMode.Fps60 => "60",
+                    TargetFpsMode.Fps120 => "120",
+                    TargetFpsMode.Fps144 => "144",
+                    TargetFpsMode.Fps240 => "240",
+                    TargetFpsMode.Fps360 => "360",
+                    TargetFpsMode.Unlimited => "9999",
+                    _ => null
+                };
+                App.FastFlags.SetPreset("Rendering.TargetFps", fps);
+            }
         }
 
         public IReadOnlyDictionary<MSAAMode, string?> MSAALevels => FastFlagManager.MSAAModes;

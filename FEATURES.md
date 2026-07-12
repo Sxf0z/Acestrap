@@ -38,6 +38,12 @@ Roblox’s singleton mutex (`ROBLOX_singletonMutex`) and Hyperion-era client beh
 | Feature | Implementation | Feasibility | Risk | Status |
 |---------|----------------|-------------|------|--------|
 | Visual Effects panel | FFlag presets + UI on Engine Settings page | High | Low | **Implemented** |
+| One-click FastFlag profiles (Perf/Balanced/Quality) | Bundles of ClientAppSettings flags | High | Low | **Implemented** |
+| FPS unlock dropdown (60–360 / high cap) | `DFIntTaskSchedulerTargetFps` | High | Low | **Implemented** |
+| Mute death sound (oof) | Silent content swap for `ouch.ogg` / `.mp3` | High | Low | **Implemented** |
+| Quiet movement sounds | Silent land/fall/swim/water | High | Low | **Implemented** |
+| Clean cursor pack | Extra cursor preset | High | Low | **Implemented** |
+| Fast Flag editor always available | UI gate removed (allowlist still applies) | High | Low | **Implemented** |
 | FPS target | `DFIntTaskSchedulerTargetFps` | High | Low | **Implemented** |
 | Lighting technology | Force Voxel / ShadowMap / Future flags | Medium (flags churn) | Low | **Implemented** |
 | Graphics API preference | Prefer D3D11 / Vulkan / OpenGL flags | Medium | Low | **Implemented** |

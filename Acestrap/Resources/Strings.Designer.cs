@@ -3023,6 +3023,66 @@ namespace Acestrap.Resources {
                 return ResourceManager.GetString("Menu.FastFlags.Presets.DisablePostFx.Description", resourceCulture);
             }
         }
+
+        public static string Menu_FastFlags_Presets_Categories_Profiles {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.Presets.Categories.Profiles", resourceCulture);
+            }
+        }
+
+        public static string Menu_FastFlags_Presets_Profiles_Description {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.Presets.Profiles.Description", resourceCulture);
+            }
+        }
+
+        public static string Menu_FastFlags_Presets_FlagProfile_Title {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.Presets.FlagProfile.Title", resourceCulture);
+            }
+        }
+
+        public static string Menu_FastFlags_Presets_FlagProfile_Description {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.Presets.FlagProfile.Description", resourceCulture);
+            }
+        }
+
+        public static string Menu_FastFlags_Presets_TargetFpsMode_Title {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.Presets.TargetFpsMode.Title", resourceCulture);
+            }
+        }
+
+        public static string Menu_FastFlags_Presets_TargetFpsMode_Description {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.Presets.TargetFpsMode.Description", resourceCulture);
+            }
+        }
+
+        public static string Menu_Mods_Presets_MuteDeathSound_Title {
+            get {
+                return ResourceManager.GetString("Menu.Mods.Presets.MuteDeathSound.Title", resourceCulture);
+            }
+        }
+
+        public static string Menu_Mods_Presets_MuteDeathSound_Description {
+            get {
+                return ResourceManager.GetString("Menu.Mods.Presets.MuteDeathSound.Description", resourceCulture);
+            }
+        }
+
+        public static string Menu_Mods_Presets_QuietMovement_Title {
+            get {
+                return ResourceManager.GetString("Menu.Mods.Presets.QuietMovement.Title", resourceCulture);
+            }
+        }
+
+        public static string Menu_Mods_Presets_QuietMovement_Description {
+            get {
+                return ResourceManager.GetString("Menu.Mods.Presets.QuietMovement.Description", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Reset everything to defaults.

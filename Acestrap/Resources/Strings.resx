@@ -1428,4 +1428,34 @@ Defaulting to {1}.</value>
   <data name="Menu.FastFlags.Presets.DisablePostFx.Description" xml:space="preserve">
     <value>Turns off post-FX when enabled. Can improve clarity or performance on some systems.</value>
   </data>
+  <data name="Menu.FastFlags.Presets.Categories.Profiles" xml:space="preserve">
+    <value>Quick Profiles</value>
+  </data>
+  <data name="Menu.FastFlags.Presets.Profiles.Description" xml:space="preserve">
+    <value>One-click bundles of rendering FastFlags (Performance / Balanced / Quality). Roblox may ignore flags outside its allowlist — treat these as best-effort.</value>
+  </data>
+  <data name="Menu.FastFlags.Presets.FlagProfile.Title" xml:space="preserve">
+    <value>Graphics profile</value>
+  </data>
+  <data name="Menu.FastFlags.Presets.FlagProfile.Description" xml:space="preserve">
+    <value>Applies a set of FPS, texture, MSAA, lighting, and post-FX settings at once. Choosing Default clears Acestrap-managed presets.</value>
+  </data>
+  <data name="Menu.FastFlags.Presets.TargetFpsMode.Title" xml:space="preserve">
+    <value>FPS unlock</value>
+  </data>
+  <data name="Menu.FastFlags.Presets.TargetFpsMode.Description" xml:space="preserve">
+    <value>The most requested Bloxstrap feature. Sets DFIntTaskSchedulerTargetFps (soft client FPS target).</value>
+  </data>
+  <data name="Menu.Mods.Presets.MuteDeathSound.Title" xml:space="preserve">
+    <value>Mute death sound (oof)</value>
+  </data>
+  <data name="Menu.Mods.Presets.MuteDeathSound.Description" xml:space="preserve">
+    <value>Replaces the classic death / oof sound with silence. Pure content mod — no injection.</value>
+  </data>
+  <data name="Menu.Mods.Presets.QuietMovement.Title" xml:space="preserve">
+    <value>Quiet movement sounds</value>
+  </data>
+  <data name="Menu.Mods.Presets.QuietMovement.Description" xml:space="preserve">
+    <value>Silences land, fall, swim, and water impact sounds while keeping footsteps and jump.</value>
+  </data>
 </root>
