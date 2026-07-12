@@ -4,53 +4,44 @@ body:
   - type: markdown
     attributes:
       value: |
-        > [!IMPORTANT]
-        > Bloxstrap isn't actively maintained anymore. We might not get to your report unless it may be important (like if it's about a feature breaking). Sorry about that.
-        > If your problem keeps happening, it can typically be fixed by [reinstalling](https://bloxstraplabs.com/wiki/help/uninstalling-bloxstrap/).
-        ### **Instructions**
-        - Before you open this report, please [check the Wiki first](https://bloxstraplabs.com/wiki/help). Most common problems will be addressed here.
-        - Also, don't open a report if it's in the [currently known issues](https://github.com/bloxstraplabs/bloxstrap/issues/5779). Common problems will be mentioned here too.
-        - Make sure you are using the [latest version of Bloxstrap](https://github.com/bloxstraplabs/bloxstrap/releases/latest). Your report won't be valid if you aren't.
-        - If you're finding that some feature is missing, it's probably because of a recent update. Check the [latest version's release notes](https://github.com/bloxstraplabs/bloxstrap/releases/latest).
-        - Your report will be closed if it's lazily made and has too little detail.
+        ### Instructions
+        - Search existing issues first.
+        - Make sure you are using a recent build of Acestrap.
+        - This is a fork of Bloxstrap — do not report Acestrap-specific bugs to the upstream Bloxstrap repository.
   - type: checkboxes
     id: terms
     attributes:
       label: I have...
       options:
-        - label: I have read the instructions, and I didn't find a solution in any of the links above.
+        - label: I have searched existing issues and did not find a duplicate.
           required: true
-        - label: I am using the latest version of Bloxstrap.
+        - label: I am using a recent version of Acestrap.
           required: true
   - type: input
     id: version
     attributes:
-      label: Bloxstrap Version
-      description: "What version of Bloxstrap are you using? Find it in the 'About' section of the Settings"
-      placeholder: "v1.0.0 (for example)"
+      label: Acestrap Version
+      description: "What version of Acestrap are you using? Find it in the About section of Settings."
+      placeholder: "v2.11.3 (for example)"
     validations:
       required: true
   - type: textarea
     id: what-happened
     attributes:
       label: What problem did you encounter?
-      description: Provide a good description of the problem you're having. Screenshots too please.
+      description: Provide a good description of the problem. Screenshots help.
     validations:
       required: true
   - type: textarea
-    id: repro-steps
+    id: expected
     attributes:
-      label: How do you reproduce the problem?
-      description: Write down steps to cause the problem, from start to finish, if you can.
-      placeholder: |
-        1. Go to '...'
-        2. Click on '...'
-        3. Scroll down to '...'
-        4. See error
+      label: What did you expect to happen?
+    validations:
+      required: false
   - type: textarea
     id: log
     attributes:
-      label: Bloxstrap Log
-      description: If you're getting a 'Bloxstrap Exception' error, upload your log file here. Open it, then select all (Ctrl+A), then copy and paste here. Otherwise, leave it empty.
-      value: "N/A"
-      render: text
+      label: Acestrap Log
+      description: If you're getting an exception dialog, paste the log contents here.
+    validations:
+      required: false

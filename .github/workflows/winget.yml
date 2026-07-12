@@ -10,5 +10,6 @@ jobs:
     steps:
       - uses: vedantmgoyal9/winget-releaser@main
         with:
-          identifier: pizzaboxer.Bloxstrap
+          # TODO: publish under a real Winget id for Acestrap (do not reuse pizzaboxer.Bloxstrap)
+          identifier: Acestrap.Acestrap
           token: ${{ secrets.WINGET_TOKEN }}
