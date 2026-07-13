@@ -1,7 +1,9 @@
-﻿using Acestrap.Integrations;
+﻿using Acestrap.Enums;
+using Acestrap.Integrations;
 using Acestrap.UI.Elements.About;
 using Acestrap.UI.Elements.ContextMenu;
 using Acestrap.UI.Utility;
+using Acestrap.Utility;
 
 namespace Acestrap.UI
 {
@@ -45,7 +47,28 @@ namespace Acestrap.UI
             _menuContainer = new(_watcher);
             _menuContainer.Show();
 
+            TryRestoreShaderPreset();
             TryInitF4Overlay();
+        }
+
+        private void TryRestoreShaderPreset()
+        {
+            if (!App.Settings.Prop.RestoreShaderPresetOnLaunch)
+                return;
+
+            try
+            {
+                if (Enum.TryParse<ShaderPreset>(App.Settings.Prop.ActiveShaderPreset, out var preset)
+                    && preset != ShaderPreset.Off)
+                {
+                    if (FullscreenColorShaders.Apply(preset))
+                        App.Logger.WriteLine("NotifyIconWrapper", $"Restored shader preset {preset}");
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("NotifyIconWrapper::TryRestoreShaderPreset", ex);
+            }
         }
 
         private void TryInitF4Overlay()
@@ -207,6 +230,9 @@ namespace Acestrap.UI
                         _shaderOverlay = null;
                     });
                 }
+
+                // Always clear fullscreen color effect when Roblox session ends
+                FullscreenColorShaders.Shutdown();
             }
             catch (Exception ex)
             {

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Acestrap.Enums;
+using Acestrap.UI.Elements.ContextMenu;
 using Acestrap.Utility;
 
 namespace Acestrap.UI.ViewModels.Settings
@@ -9,6 +10,9 @@ namespace Acestrap.UI.ViewModels.Settings
     public class ShadersViewModel : NotifyPropertyChangedViewModel
     {
         private readonly GpuDetection.GpuInfo _gpu = GpuDetection.Detect();
+        private ShaderPreset _selectedPreset = FullscreenColorShaders.Current;
+        private string _statusText = "Choose a preset and click Apply now — your screen colors should change instantly.";
+        private static ShaderOverlayWindow? _settingsOverlay;
 
         public string GpuName => string.IsNullOrWhiteSpace(_gpu.Name) ? "Unknown" : _gpu.Name;
 
@@ -25,35 +29,40 @@ namespace Acestrap.UI.ViewModels.Settings
         public string VendorGuidance => _gpu.Vendor switch
         {
             GpuVendor.Nvidia =>
-                "NVIDIA (recommended path for live filters):\n" +
-                "• Use the NVIDIA Overlay / Freestyle (driver post-processing). In-game filters often use Alt+Z then Filters / Alt+F3 — not F4.\n" +
-                "• This runs in the NVIDIA driver stack, not by injecting into RobloxPlayerBeta.\n" +
-                "• Classic “Bloxshade” renamed the Roblox exe to spoof games for Ansel; Roblox blocked that approach — Acestrap will not do it.",
-
+                "NVIDIA detected. Live Acestrap filters work on any GPU. Optionally you can also use NVIDIA Overlay filters (Alt+Z) for extra effects — those also stay outside the Roblox process.",
             GpuVendor.Amd =>
-                "AMD:\n" +
-                "• Use AMD Software: Adrenalin Edition → Gaming → Graphics for Radeon Image Sharpening, Anti-Lag, etc.\n" +
-                "• These are driver-level and do not inject into the Roblox process.\n" +
-                "• ReShade-style F4 menus require process injection, which Hyperion blocks and Acestrap will not install.",
-
+                "AMD detected. Live Acestrap filters work here. AMD Adrenalin sharpening is an optional extra at the driver level.",
             GpuVendor.Intel =>
-                "Intel:\n" +
-                "• Use Intel Arc Control / Graphics Command Center for sharpening and display options.\n" +
-                "• Live ReShade overlays generally need injection and are unreliable under Hyperion.\n" +
-                "• Prefer Acestrap Visual Effects (Engine Settings) for client-config visuals.",
-
-            _ =>
-                "Could not identify your GPU vendor. Driver overlays (NVIDIA Freestyle / AMD Adrenalin / Intel Arc Control) are the safe live-filter options. Acestrap will not inject ReShade into Roblox."
+                "Intel detected. Live Acestrap filters work here. Arc Control display options are optional extras.",
+            _ => "GPU vendor unclear; live filters still try to apply via Windows Magnification."
         };
 
         public string SafetySummary =>
-            "Acestrap does NOT inject ReShade/RoShade DLLs into Roblox and does NOT rename RobloxPlayerBeta " +
-            "(Bloxshade-style spoof). Those approaches either break on Hyperion updates or look like client modification.\n\n" +
-            "What we do provide:\n" +
-            "• Safe Visual Effects via ClientAppSettings / FastFlags (Engine Settings tab)\n" +
-            "• Optional F4 overlay while Roblox runs — toggles Acestrap settings for the next launch (not a live GPU inject)\n" +
-            "• Vendor-specific guidance for driver filters that apply outside the Roblox process\n\n" +
-            "No third-party tool can guarantee zero ban risk. Driver overlays are the least invasive; injectors are not supported here.";
+            "Acestrap live shaders use the Windows Magnification color matrix (same family of tech as system color filters). " +
+            "They do NOT inject into Roblox and do NOT rename RobloxPlayerBeta. " +
+            "You should see a clear color change when you click Apply.";
+
+        public IEnumerable<ShaderPreset> Presets => Enum.GetValues<ShaderPreset>();
+
+        public ShaderPreset SelectedPreset
+        {
+            get => _selectedPreset;
+            set
+            {
+                _selectedPreset = value;
+                OnPropertyChanged(nameof(SelectedPreset));
+            }
+        }
+
+        public string StatusText
+        {
+            get => _statusText;
+            set
+            {
+                _statusText = value;
+                OnPropertyChanged(nameof(StatusText));
+            }
+        }
 
         public bool EnableF4Overlay
         {
@@ -65,25 +74,51 @@ namespace Acestrap.UI.ViewModels.Settings
             }
         }
 
-        public ICommand OpenEngineSettingsCommand => new RelayCommand(() =>
+        public bool RestoreOnLaunch
         {
-            // Navigation is page-local; open guidance via message — user switches tab manually
-            Frontend.ShowMessageBox(
-                "Open the Engine Settings tab to adjust lighting, MSAA, textures, post-FX, and FPS unlock. Those use ClientAppSettings only.",
-                MessageBoxImage.Information);
-        });
+            get => App.Settings.Prop.RestoreShaderPresetOnLaunch;
+            set
+            {
+                App.Settings.Prop.RestoreShaderPresetOnLaunch = value;
+                OnPropertyChanged(nameof(RestoreOnLaunch));
+            }
+        }
 
-        public ICommand OpenNvidiaGuideCommand => new RelayCommand(() =>
-            Utilities.ShellExecute("https://www.nvidia.com/en-us/geforce/geforce-experience/games/"));
+        public ICommand ApplyPresetCommand => new RelayCommand(Apply);
+        public ICommand ResetPresetCommand => new RelayCommand(Reset);
+        public ICommand OpenOverlayCommand => new RelayCommand(OpenOverlay);
 
-        public ICommand OpenAmdGuideCommand => new RelayCommand(() =>
-            Utilities.ShellExecute("https://www.amd.com/en/products/software/adrenalin.html"));
+        private void Apply()
+        {
+            bool ok = FullscreenColorShaders.Apply(SelectedPreset);
+            StatusText = ok
+                ? (SelectedPreset == ShaderPreset.Off
+                    ? "Off — normal colors restored."
+                    : $"Applied {SelectedPreset}. Look at the desktop behind this window — it should look different.")
+                : "Apply failed. Windows Magnification API could not set the effect.";
 
-        public ICommand OpenIntelGuideCommand => new RelayCommand(() =>
-            Utilities.ShellExecute("https://www.intel.com/content/www/us/en/products/docs/arc-discrete-graphics/software/arc-control.html"));
+            if (ok)
+            {
+                App.Settings.Prop.ActiveShaderPreset = SelectedPreset.ToString();
+                try { App.Settings.Save(); } catch { /* ignore */ }
+            }
+        }
 
-        public Visibility NvidiaButtonVisibility => _gpu.Vendor == GpuVendor.Nvidia ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility AmdButtonVisibility => _gpu.Vendor == GpuVendor.Amd ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility IntelButtonVisibility => _gpu.Vendor == GpuVendor.Intel ? Visibility.Visible : Visibility.Collapsed;
+        private void Reset()
+        {
+            SelectedPreset = ShaderPreset.Off;
+            FullscreenColorShaders.Reset();
+            StatusText = "Off — normal colors restored.";
+            App.Settings.Prop.ActiveShaderPreset = nameof(ShaderPreset.Off);
+            try { App.Settings.Save(); } catch { /* ignore */ }
+            OnPropertyChanged(nameof(SelectedPreset));
+        }
+
+        private void OpenOverlay()
+        {
+            _settingsOverlay ??= new ShaderOverlayWindow();
+            _settingsOverlay.Show();
+            _settingsOverlay.Activate();
+        }
     }
 }

@@ -41,5 +41,11 @@ namespace Acestrap.Models.Persistable
         /// (not ReShade injection into Roblox).
         /// </summary>
         public bool EnableShaderOverlayHotkey { get; set; } = true;
+
+        /// <summary>Last applied live fullscreen shader preset name.</summary>
+        public string ActiveShaderPreset { get; set; } = "Off";
+
+        /// <summary>Re-apply ActiveShaderPreset when the Roblox watcher starts.</summary>
+        public bool RestoreShaderPresetOnLaunch { get; set; } = true;
     }
 }

@@ -4,59 +4,71 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      xmlns:resources="clr-namespace:Acestrap.Resources"
       xmlns:controls="clr-namespace:Acestrap.UI.Elements.Controls"
       xmlns:dmodels="clr-namespace:Acestrap.UI.ViewModels.Settings"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance dmodels:ShadersViewModel, IsDesignTimeCreatable=True}"
-      d:DesignHeight="900" d:DesignWidth="800"
+      d:DesignHeight="1000" d:DesignWidth="800"
       Title="ShadersPage"
       Scrollable="True">
     <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="Shaders &amp; visual filters" FontSize="20" FontWeight="Medium" Margin="0,0,0,8" />
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,16" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+        <TextBlock Text="Shaders" FontSize="20" FontWeight="Medium" Margin="0,0,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                    Text="{Binding SafetySummary}" />
 
-        <TextBlock Text="Detected graphics" FontSize="16" FontWeight="Medium" Margin="0,8,0,8" />
+        <Border Background="#332E7D32" CornerRadius="8" Padding="12" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" Text="Real filters (visible immediately)" />
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Acestrap uses the Windows Magnification color-matrix API to apply post-processing to your whole screen. This is what makes colors look different right away — not a fake settings toggle." />
+            </StackPanel>
+        </Border>
 
+        <TextBlock Text="Detected graphics" FontSize="16" FontWeight="Medium" Margin="0,0,0,8" />
         <controls:OptionControl Header="GPU" Description="{Binding GpuName}">
             <TextBlock Text="{Binding GpuVendorLabel}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" />
         </controls:OptionControl>
-
-        <controls:OptionControl Header="Driver version" Description="As reported by Windows (WMI).">
+        <controls:OptionControl Header="Driver" Description="Windows WMI driver version">
             <TextBlock Text="{Binding DriverVersion}" VerticalAlignment="Center" Margin="8,0,0,0" />
         </controls:OptionControl>
 
-        <TextBlock Text="What works on your GPU" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   Text="{Binding VendorGuidance}" />
+        <TextBlock Text="Live shader preset" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
+        <controls:OptionControl Header="Preset" Description="Try Vibrant or High Contrast — you should see an instant change.">
+            <ComboBox Width="200" Padding="8,4" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </controls:OptionControl>
 
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-            <ui:Button Content="NVIDIA overlay docs" Margin="0,0,8,0"
-                       Command="{Binding OpenNvidiaGuideCommand}"
-                       Visibility="{Binding NvidiaButtonVisibility}" />
-            <ui:Button Content="AMD Adrenalin"
-                       Command="{Binding OpenAmdGuideCommand}"
-                       Visibility="{Binding AmdButtonVisibility}" />
-            <ui:Button Content="Intel Arc Control"
-                       Command="{Binding OpenIntelGuideCommand}"
-                       Visibility="{Binding IntelButtonVisibility}" />
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+            <ui:Button Content="Apply now" Appearance="Primary" Margin="0,0,8,0" Command="{Binding ApplyPresetCommand}" />
+            <ui:Button Content="Turn off" Command="{Binding ResetPresetCommand}" />
+            <ui:Button Content="Open F4 menu" Margin="8,0,0,0" Command="{Binding OpenOverlayCommand}" />
         </StackPanel>
+        <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
-        <TextBlock Text="Acestrap F4 overlay" FontSize="16" FontWeight="Medium" Margin="0,8,0,8" />
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   Text="While Roblox is running under Acestrap, press F4 to open a floating menu for visual settings. This is NOT ReShade injected into the game — changes apply through Acestrap config (usually after relaunch). Live in-game post-processing without injection requires your GPU vendor's overlay (see above)." />
-
-        <controls:OptionControl Header="Enable F4 visual overlay while Roblox is running"
-                                Description="Registers a global F4 hotkey only in the Acestrap watcher process. Does not inject into Roblox.">
+        <controls:OptionControl Header="Enable F4 menu while Roblox runs"
+                                Description="Registers F4 in the Acestrap watcher so you can change presets in-session.">
             <ui:ToggleSwitch IsChecked="{Binding EnableF4Overlay, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <ui:CardControl Margin="0,16,0,0">
+        <controls:OptionControl Header="Re-apply last preset when launching Roblox"
+                                Description="When the watcher starts, restore your last live filter.">
+            <ui:ToggleSwitch IsChecked="{Binding RestoreOnLaunch, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <TextBlock Text="Vendor notes" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="{Binding VendorGuidance}" />
+
+        <ui:CardControl Margin="0,8,0,0">
             <StackPanel>
-                <TextBlock FontWeight="SemiBold" Text="Why RoShade / inject ReShade is not built-in" TextWrapping="Wrap" />
+                <TextBlock FontWeight="SemiBold" Text="Why not RoShade inject?" TextWrapping="Wrap" />
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="ReShade-style tools load a DLL into the Roblox process and show an F4/Home overlay. Roblox Hyperion (Byfron) frequently blocks or breaks this. Bloxshade historically spoofed the game executable for NVIDIA Ansel; Roblox later blocked rename-based workarounds. Acestrap will not ship injectors or rename hacks — they break the app on updates and are the category most likely to be treated as client modification." />
+                           Text="Injecting ReShade into RobloxPlayerBeta is blocked or broken by Hyperion on many builds and is the approach most associated with “modified client” risk. Acestrap’s live filters run in Windows, so they actually change what you see without touching the Roblox process." />
             </StackPanel>
         </ui:CardControl>
     </StackPanel>

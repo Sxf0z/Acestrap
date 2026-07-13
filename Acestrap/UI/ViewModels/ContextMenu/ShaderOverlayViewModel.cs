@@ -1,11 +1,15 @@
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using Acestrap.Enums;
 using Acestrap.Utility;
 
 namespace Acestrap.UI.ViewModels.ContextMenu
 {
     public class ShaderOverlayViewModel : NotifyPropertyChangedViewModel
     {
+        private ShaderPreset _selectedPreset = FullscreenColorShaders.Current;
+        private string _statusText = "Pick a preset and click Apply now.";
+
         public string GpuSummary
         {
             get
@@ -15,16 +19,32 @@ namespace Acestrap.UI.ViewModels.ContextMenu
             }
         }
 
+        public IEnumerable<ShaderPreset> Presets => Enum.GetValues<ShaderPreset>();
+
+        public ShaderPreset SelectedPreset
+        {
+            get => _selectedPreset;
+            set
+            {
+                _selectedPreset = value;
+                OnPropertyChanged(nameof(SelectedPreset));
+            }
+        }
+
+        public string StatusText
+        {
+            get => _statusText;
+            set
+            {
+                _statusText = value;
+                OnPropertyChanged(nameof(StatusText));
+            }
+        }
+
         public bool DisablePostFx
         {
             get => App.FastFlags.GetPreset("Rendering.DisablePostFx") == "True";
             set => App.FastFlags.SetPreset("Rendering.DisablePostFx", value ? "True" : null);
-        }
-
-        public bool FixDisplayScaling
-        {
-            get => App.FastFlags.GetPreset("Rendering.DisableScaling") == "True";
-            set => App.FastFlags.SetPreset("Rendering.DisableScaling", value ? "True" : null);
         }
 
         public string TargetFpsText
@@ -39,46 +59,57 @@ namespace Acestrap.UI.ViewModels.ContextMenu
             }
         }
 
-        public string FrmQualityText
+        public ICommand ApplyCommand => new RelayCommand(Apply);
+        public ICommand ResetCommand => new RelayCommand(Reset);
+        public ICommand SaveFlagsCommand => new RelayCommand(SaveFlags);
+
+        private void Apply()
         {
-            get => App.FastFlags.GetPreset("Rendering.FrmQuality") ?? "";
-            set
+            bool ok = FullscreenColorShaders.Apply(SelectedPreset);
+            if (ok)
             {
-                if (string.IsNullOrWhiteSpace(value))
-                    App.FastFlags.SetPreset("Rendering.FrmQuality", null);
-                else if (int.TryParse(value, out int level) && level >= 1 && level <= 21)
-                    App.FastFlags.SetPreset("Rendering.FrmQuality", level.ToString());
+                StatusText = SelectedPreset == ShaderPreset.Off
+                    ? "Filter off — colors restored."
+                    : $"Applied “{SelectedPreset}”. Look at your desktop/Roblox — colors should change now.";
+                try
+                {
+                    App.Settings.Prop.ActiveShaderPreset = SelectedPreset.ToString();
+                    App.Settings.Save();
+                }
+                catch { /* non-fatal */ }
+            }
+            else
+            {
+                StatusText = "Failed to apply filter. MagInitialize/MagSetFullscreenColorEffect was blocked.";
             }
         }
 
-        public string ShadowIntensityText
+        private void Reset()
         {
-            get => App.FastFlags.GetPreset("Rendering.ShadowIntensity") ?? "";
-            set
+            SelectedPreset = ShaderPreset.Off;
+            FullscreenColorShaders.Reset();
+            StatusText = "Filter off — colors restored.";
+            try
             {
-                if (string.IsNullOrWhiteSpace(value))
-                    App.FastFlags.SetPreset("Rendering.ShadowIntensity", null);
-                else if (int.TryParse(value, out int intensity) && intensity >= 0 && intensity <= 100)
-                    App.FastFlags.SetPreset("Rendering.ShadowIntensity", intensity.ToString());
+                App.Settings.Prop.ActiveShaderPreset = nameof(ShaderPreset.Off);
+                App.Settings.Save();
             }
+            catch { /* non-fatal */ }
+            OnPropertyChanged(nameof(SelectedPreset));
         }
 
-        public ICommand SaveCommand => new RelayCommand(Save);
-
-        private void Save()
+        private void SaveFlags()
         {
             try
             {
                 App.FastFlags.Save();
                 App.Settings.Save();
-                Frontend.ShowBalloonTip(
-                    "Acestrap",
-                    "Visual settings saved. Relaunch Roblox if effects do not apply mid-session.",
-                    System.Windows.Forms.ToolTipIcon.Info);
+                StatusText = "FastFlags saved (apply on next Roblox launch via Acestrap).";
             }
             catch (Exception ex)
             {
-                App.Logger.WriteException("ShaderOverlayViewModel::Save", ex);
+                App.Logger.WriteException("ShaderOverlayViewModel::SaveFlags", ex);
+                StatusText = "Failed to save FastFlags.";
             }
         }
     }

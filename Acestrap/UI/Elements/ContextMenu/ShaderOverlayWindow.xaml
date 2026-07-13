@@ -4,62 +4,74 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:base="clr-namespace:Acestrap.UI.Elements.Base"
         xmlns:controls="clr-namespace:Acestrap.UI.Elements.Controls"
-        Title="Acestrap Visual Menu"
-        Width="420"
-        Height="520"
-        MinWidth="360"
-        MinHeight="400"
+        Title="Acestrap Shaders"
+        Width="440"
+        Height="560"
+        MinWidth="380"
+        MinHeight="420"
         WindowStartupLocation="CenterScreen"
         Topmost="True"
-        ShowInTaskbar="False"
+        ShowInTaskbar="True"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
-        Background="{ui:ThemeResource ApplicationBackgroundBrush}">
-    <Grid Margin="0">
+        Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+        Closed="Window_Closed">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Padding="8" Title="Acestrap Visual Menu (F4)"
+        <ui:TitleBar Grid.Row="0" Padding="8" Title="Acestrap Shaders (F4)"
                      ShowMinimize="False" ShowMaximize="False" CanMaximize="False"
                      Icon="pack://application:,,,/Acestrap.ico" />
 
         <ScrollViewer Grid.Row="1" Padding="16,8,16,8" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="Safe ClientAppSettings / FastFlag controls. Not a ReShade inject — effects typically apply on the next Roblox launch. For live filters use your GPU vendor overlay (NVIDIA Freestyle / AMD Adrenalin / Intel Arc)." />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="Real fullscreen post-processing via the Windows Magnification API. Effects apply to your entire screen (including Roblox) immediately — no DLL injection into Roblox." />
+
+                <Border Background="#22FF9800" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
+                               Text="You should see colors change the moment you click Apply. If nothing changes, Windows may block Magnification (try running Acestrap normally, not elevated differently from desktop)." />
+                </Border>
 
                 <TextBlock FontWeight="SemiBold" Margin="0,0,0,4" Text="{Binding GpuSummary}" />
+                <TextBlock Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding StatusText}" TextWrapping="Wrap" />
 
-                <controls:OptionControl Header="Disable post-processing" Description="FFlagDisablePostFx">
+                <controls:OptionControl Header="Shader preset" Description="Pick a look, then press Apply now.">
+                    <ComboBox Width="200" Padding="8,4"
+                              ItemsSource="{Binding Presets}"
+                              SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </controls:OptionControl>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,16">
+                    <ui:Button Content="Apply now" Appearance="Primary" Margin="0,0,8,0" Command="{Binding ApplyCommand}" />
+                    <ui:Button Content="Turn off" Command="{Binding ResetCommand}" />
+                </StackPanel>
+
+                <TextBlock FontWeight="SemiBold" Text="Also available (next Roblox launch)" Margin="0,8,0,6" />
+                <controls:OptionControl Header="Disable post-processing (FastFlag)" Description="ClientAppSettings — may need relaunch">
                     <ui:ToggleSwitch IsChecked="{Binding DisablePostFx, Mode=TwoWay}" />
                 </controls:OptionControl>
-
-                <controls:OptionControl Header="Fix DPI scaling" Description="DFFlagDisableDPIScale">
-                    <ui:ToggleSwitch IsChecked="{Binding FixDisplayScaling, Mode=TwoWay}" />
-                </controls:OptionControl>
-
                 <controls:OptionControl Header="Target FPS" Description="Blank = automatic">
                     <TextBox Width="120" Padding="8,4" Text="{Binding TargetFpsText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
                 </controls:OptionControl>
 
-                <controls:OptionControl Header="FRM quality (1–21)" Description="Blank = automatic">
-                    <TextBox Width="120" Padding="8,4" Text="{Binding FrmQualityText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-                </controls:OptionControl>
-
-                <controls:OptionControl Header="Shadow intensity (0–100)" Description="Blank = automatic">
-                    <TextBox Width="120" Padding="8,4" Text="{Binding ShadowIntensityText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-                </controls:OptionControl>
-
-                <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                           Text="Press F4 again to hide. Changes are saved to Acestrap's ClientAppSettings.json." />
+                <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                           Text="Press F4 to hide/show this menu. Turning Off restores normal colors. Closing Acestrap also clears the filter." />
             </StackPanel>
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,8,16,16">
-            <ui:Button Content="Save" Appearance="Primary" Margin="0,0,8,0" Command="{Binding SaveCommand}" />
+            <ui:Button Content="Save FastFlags" Margin="0,0,8,0" Command="{Binding SaveFlagsCommand}" />
             <ui:Button Content="Close" Click="Close_Click" />
         </StackPanel>
     </Grid>
