@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Acestrap.Enums;
@@ -10,8 +9,9 @@ namespace Acestrap.UI.ViewModels.Settings
     public class ShadersViewModel : NotifyPropertyChangedViewModel
     {
         private readonly GpuDetection.GpuInfo _gpu = GpuDetection.Detect();
-        private ShaderPreset _selectedPreset = FullscreenColorShaders.Current;
-        private string _statusText = "Choose a preset and click Apply now — your screen colors should change instantly.";
+        private RealtimeShaderMode _realtimeMode = RealtimeShaderService.CurrentMode;
+        private ShaderPreset _colorPreset = FullscreenColorShaders.Current;
+        private string _statusText = "Start Roblox, pick Glossy Refraction, then click Start.";
         private static ShaderOverlayWindow? _settingsOverlay;
 
         public string GpuName => string.IsNullOrWhiteSpace(_gpu.Name) ? "Unknown" : _gpu.Name;
@@ -24,94 +24,95 @@ namespace Acestrap.UI.ViewModels.Settings
             _ => "Unknown"
         };
 
-        public string DriverVersion => string.IsNullOrWhiteSpace(_gpu.DriverVersion) ? "—" : _gpu.DriverVersion;
-
-        public string VendorGuidance => _gpu.Vendor switch
-        {
-            GpuVendor.Nvidia =>
-                "NVIDIA detected. Live Acestrap filters work on any GPU. Optionally you can also use NVIDIA Overlay filters (Alt+Z) for extra effects — those also stay outside the Roblox process.",
-            GpuVendor.Amd =>
-                "AMD detected. Live Acestrap filters work here. AMD Adrenalin sharpening is an optional extra at the driver level.",
-            GpuVendor.Intel =>
-                "Intel detected. Live Acestrap filters work here. Arc Control display options are optional extras.",
-            _ => "GPU vendor unclear; live filters still try to apply via Windows Magnification."
-        };
-
         public string SafetySummary =>
-            "Acestrap live shaders use the Windows Magnification color matrix (same family of tech as system color filters). " +
-            "They do NOT inject into Roblox and do NOT rename RobloxPlayerBeta. " +
-            "You should see a clear color change when you click Apply.";
+            "Glossy refraction is a realtime capture shader (refraction + chromatic + bloom) drawn over Roblox. " +
+            "It does not inject DLLs into RobloxPlayerBeta. For true in-process ReShade, Hyperion often blocks it — we do not ship injectors.";
 
-        public IEnumerable<ShaderPreset> Presets => Enum.GetValues<ShaderPreset>();
+        public IEnumerable<RealtimeShaderMode> RealtimeModes => Enum.GetValues<RealtimeShaderMode>();
+        public IEnumerable<ShaderPreset> ColorPresets => Enum.GetValues<ShaderPreset>();
 
-        public ShaderPreset SelectedPreset
+        public RealtimeShaderMode SelectedRealtimeMode
         {
-            get => _selectedPreset;
-            set
-            {
-                _selectedPreset = value;
-                OnPropertyChanged(nameof(SelectedPreset));
-            }
+            get => _realtimeMode;
+            set { _realtimeMode = value; OnPropertyChanged(nameof(SelectedRealtimeMode)); }
+        }
+
+        public ShaderPreset SelectedColorPreset
+        {
+            get => _colorPreset;
+            set { _colorPreset = value; OnPropertyChanged(nameof(SelectedColorPreset)); }
         }
 
         public string StatusText
         {
             get => _statusText;
-            set
-            {
-                _statusText = value;
-                OnPropertyChanged(nameof(StatusText));
-            }
+            set { _statusText = value; OnPropertyChanged(nameof(StatusText)); }
         }
 
         public bool EnableF4Overlay
         {
             get => App.Settings.Prop.EnableShaderOverlayHotkey;
-            set
-            {
-                App.Settings.Prop.EnableShaderOverlayHotkey = value;
-                OnPropertyChanged(nameof(EnableF4Overlay));
-            }
+            set { App.Settings.Prop.EnableShaderOverlayHotkey = value; OnPropertyChanged(nameof(EnableF4Overlay)); }
         }
 
         public bool RestoreOnLaunch
         {
             get => App.Settings.Prop.RestoreShaderPresetOnLaunch;
-            set
-            {
-                App.Settings.Prop.RestoreShaderPresetOnLaunch = value;
-                OnPropertyChanged(nameof(RestoreOnLaunch));
-            }
+            set { App.Settings.Prop.RestoreShaderPresetOnLaunch = value; OnPropertyChanged(nameof(RestoreOnLaunch)); }
         }
 
-        public ICommand ApplyPresetCommand => new RelayCommand(Apply);
-        public ICommand ResetPresetCommand => new RelayCommand(Reset);
+        public ICommand StartRealtimeCommand => new RelayCommand(StartRealtime);
+        public ICommand StopRealtimeCommand => new RelayCommand(StopRealtime);
+        public ICommand ApplyColorCommand => new RelayCommand(ApplyColor);
+        public ICommand ResetColorCommand => new RelayCommand(ResetColor);
         public ICommand OpenOverlayCommand => new RelayCommand(OpenOverlay);
 
-        private void Apply()
+        private void StartRealtime()
         {
-            bool ok = FullscreenColorShaders.Apply(SelectedPreset);
-            StatusText = ok
-                ? (SelectedPreset == ShaderPreset.Off
-                    ? "Off — normal colors restored."
-                    : $"Applied {SelectedPreset}. Look at the desktop behind this window — it should look different.")
-                : "Apply failed. Windows Magnification API could not set the effect.";
+            if (SelectedRealtimeMode == RealtimeShaderMode.Off)
+                SelectedRealtimeMode = RealtimeShaderMode.GlossyRefraction;
 
-            if (ok)
+            var hwnd = RobloxWindowFinder.FindRobloxMainWindow();
+            if (hwnd == IntPtr.Zero)
             {
-                App.Settings.Prop.ActiveShaderPreset = SelectedPreset.ToString();
-                try { App.Settings.Save(); } catch { /* ignore */ }
+                StatusText = "Roblox window not found. Launch Roblox with Acestrap first, then Start.";
+                return;
             }
+
+            RealtimeShaderService.SetMode(SelectedRealtimeMode);
+            App.Settings.Prop.ActiveRealtimeShaderMode = SelectedRealtimeMode.ToString();
+            try { App.Settings.Save(); } catch { /* ignore */ }
+
+            StatusText = $"Running {SelectedRealtimeMode}. You should see glass/refraction/bloom on the Roblox window. Click Stop to disable.";
         }
 
-        private void Reset()
+        private void StopRealtime()
         {
-            SelectedPreset = ShaderPreset.Off;
-            FullscreenColorShaders.Reset();
-            StatusText = "Off — normal colors restored.";
-            App.Settings.Prop.ActiveShaderPreset = nameof(ShaderPreset.Off);
+            RealtimeShaderService.Stop();
+            SelectedRealtimeMode = RealtimeShaderMode.Off;
+            App.Settings.Prop.ActiveRealtimeShaderMode = nameof(RealtimeShaderMode.Off);
             try { App.Settings.Save(); } catch { /* ignore */ }
-            OnPropertyChanged(nameof(SelectedPreset));
+            StatusText = "Realtime glossy shaders stopped.";
+            OnPropertyChanged(nameof(SelectedRealtimeMode));
+        }
+
+        private void ApplyColor()
+        {
+            RealtimeShaderService.Stop();
+            bool ok = FullscreenColorShaders.Apply(SelectedColorPreset);
+            StatusText = ok
+                ? $"Color filter {SelectedColorPreset} applied (whole desktop)."
+                : "Color filter failed.";
+            App.Settings.Prop.ActiveShaderPreset = SelectedColorPreset.ToString();
+            try { App.Settings.Save(); } catch { /* ignore */ }
+        }
+
+        private void ResetColor()
+        {
+            FullscreenColorShaders.Reset();
+            SelectedColorPreset = ShaderPreset.Off;
+            StatusText = "Color filter cleared.";
+            OnPropertyChanged(nameof(SelectedColorPreset));
         }
 
         private void OpenOverlay()

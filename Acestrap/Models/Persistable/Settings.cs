@@ -42,10 +42,13 @@ namespace Acestrap.Models.Persistable
         /// </summary>
         public bool EnableShaderOverlayHotkey { get; set; } = true;
 
-        /// <summary>Last applied live fullscreen shader preset name.</summary>
+        /// <summary>Last applied live fullscreen color preset name.</summary>
         public string ActiveShaderPreset { get; set; } = "Off";
 
-        /// <summary>Re-apply ActiveShaderPreset when the Roblox watcher starts.</summary>
+        /// <summary>Last realtime glossy shader mode.</summary>
+        public string ActiveRealtimeShaderMode { get; set; } = "Off";
+
+        /// <summary>Re-apply last realtime glossy shader when the Roblox watcher starts.</summary>
         public bool RestoreShaderPresetOnLaunch { get; set; } = true;
     }
 }

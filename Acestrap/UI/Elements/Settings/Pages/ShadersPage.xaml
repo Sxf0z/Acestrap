@@ -8,7 +8,7 @@
       xmlns:dmodels="clr-namespace:Acestrap.UI.ViewModels.Settings"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance dmodels:ShadersViewModel, IsDesignTimeCreatable=True}"
-      d:DesignHeight="1000" d:DesignWidth="800"
+      d:DesignHeight="1100" d:DesignWidth="800"
       Title="ShadersPage"
       Scrollable="True">
     <StackPanel Margin="0,0,14,14">
@@ -18,9 +18,9 @@
 
         <Border Background="#332E7D32" CornerRadius="8" Padding="12" Margin="0,0,0,16">
             <StackPanel>
-                <TextBlock FontWeight="SemiBold" Text="Real filters (visible immediately)" />
+                <TextBlock FontWeight="SemiBold" Text="Glossy refraction (realtime)" />
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
-                           Text="Acestrap uses the Windows Magnification color-matrix API to apply post-processing to your whole screen. This is what makes colors look different right away — not a fake settings toggle." />
+                           Text="Captures the Roblox window and runs a real multi-pass shader (refraction waves, chromatic aberration, specular gloss, bloom). This is external post-process — not a DLL inject into Roblox. Start Roblox first, then click Start." />
             </StackPanel>
         </Border>
 
@@ -28,13 +28,10 @@
         <controls:OptionControl Header="GPU" Description="{Binding GpuName}">
             <TextBlock Text="{Binding GpuVendorLabel}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" />
         </controls:OptionControl>
-        <controls:OptionControl Header="Driver" Description="Windows WMI driver version">
-            <TextBlock Text="{Binding DriverVersion}" VerticalAlignment="Center" Margin="8,0,0,0" />
-        </controls:OptionControl>
 
-        <TextBlock Text="Live shader preset" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
-        <controls:OptionControl Header="Preset" Description="Try Vibrant or High Contrast — you should see an instant change.">
-            <ComboBox Width="200" Padding="8,4" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
+        <TextBlock Text="Realtime glossy shaders" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
+        <controls:OptionControl Header="Effect" Description="Glossy Refraction is the main look you asked for.">
+            <ComboBox Width="220" Padding="8,4" ItemsSource="{Binding RealtimeModes}" SelectedItem="{Binding SelectedRealtimeMode, Mode=TwoWay}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
@@ -44,31 +41,44 @@
         </controls:OptionControl>
 
         <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-            <ui:Button Content="Apply now" Appearance="Primary" Margin="0,0,8,0" Command="{Binding ApplyPresetCommand}" />
-            <ui:Button Content="Turn off" Command="{Binding ResetPresetCommand}" />
+            <ui:Button Content="Start glossy shaders" Appearance="Primary" Margin="0,0,8,0" Command="{Binding StartRealtimeCommand}" />
+            <ui:Button Content="Stop" Command="{Binding StopRealtimeCommand}" />
             <ui:Button Content="Open F4 menu" Margin="8,0,0,0" Command="{Binding OpenOverlayCommand}" />
         </StackPanel>
         <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
         <controls:OptionControl Header="Enable F4 menu while Roblox runs"
-                                Description="Registers F4 in the Acestrap watcher so you can change presets in-session.">
+                                Description="Change effects mid-session without injecting into Roblox.">
             <ui:ToggleSwitch IsChecked="{Binding EnableF4Overlay, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <controls:OptionControl Header="Re-apply last preset when launching Roblox"
-                                Description="When the watcher starts, restore your last live filter.">
+        <controls:OptionControl Header="Auto-start last glossy effect with Roblox"
+                                Description="When the watcher starts, re-enable your last realtime shader mode.">
             <ui:ToggleSwitch IsChecked="{Binding RestoreOnLaunch, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <TextBlock Text="Vendor notes" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   Text="{Binding VendorGuidance}" />
+        <TextBlock Text="Simple color filter (optional)" FontSize="16" FontWeight="Medium" Margin="0,20,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   Text="Fullscreen color matrix only (not refraction). Turn off glossy shaders first if you use this." />
+        <controls:OptionControl Header="Color preset">
+            <ComboBox Width="200" Padding="8,4" ItemsSource="{Binding ColorPresets}" SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </controls:OptionControl>
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+            <ui:Button Content="Apply color filter" Margin="0,0,8,0" Command="{Binding ApplyColorCommand}" />
+            <ui:Button Content="Clear color filter" Command="{Binding ResetColorCommand}" />
+        </StackPanel>
 
-        <ui:CardControl Margin="0,8,0,0">
+        <ui:CardControl Margin="0,16,0,0">
             <StackPanel>
-                <TextBlock FontWeight="SemiBold" Text="Why not RoShade inject?" TextWrapping="Wrap" />
+                <TextBlock FontWeight="SemiBold" Text="What you should see" TextWrapping="Wrap" />
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="Injecting ReShade into RobloxPlayerBeta is blocked or broken by Hyperion on many builds and is the approach most associated with “modified client” risk. Acestrap’s live filters run in Windows, so they actually change what you see without touching the Roblox process." />
+                           Text="With Roblox open and glossy shaders started: wavy glass refraction, RGB split at edges, bright specular bloom. Mouse clicks pass through the overlay into Roblox. Press F4 for the control menu. If the overlay is black, Roblox is blocking capture — try borderless window mode." />
             </StackPanel>
         </ui:CardControl>
     </StackPanel>

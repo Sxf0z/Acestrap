@@ -4,6 +4,7 @@ using Acestrap.UI.Elements.About;
 using Acestrap.UI.Elements.ContextMenu;
 using Acestrap.UI.Utility;
 using Acestrap.Utility;
+// RealtimeShaderMode, RobloxWindowFinder, RealtimeShaderService via Acestrap.Enums / Utility
 
 namespace Acestrap.UI
 {
@@ -58,11 +59,23 @@ namespace Acestrap.UI
 
             try
             {
-                if (Enum.TryParse<ShaderPreset>(App.Settings.Prop.ActiveShaderPreset, out var preset)
-                    && preset != ShaderPreset.Off)
+                if (Enum.TryParse<RealtimeShaderMode>(App.Settings.Prop.ActiveRealtimeShaderMode, out var mode)
+                    && mode != RealtimeShaderMode.Off)
                 {
-                    if (FullscreenColorShaders.Apply(preset))
-                        App.Logger.WriteLine("NotifyIconWrapper", $"Restored shader preset {preset}");
+                    // Delay slightly so Roblox window exists
+                    Task.Run(async () =>
+                    {
+                        for (int i = 0; i < 15; i++)
+                        {
+                            await Task.Delay(1000);
+                            if (RobloxWindowFinder.FindRobloxMainWindow() != IntPtr.Zero)
+                            {
+                                RealtimeShaderService.SetMode(mode);
+                                App.Logger.WriteLine("NotifyIconWrapper", $"Restored realtime shader {mode}");
+                                return;
+                            }
+                        }
+                    });
                 }
             }
             catch (Exception ex)
@@ -231,7 +244,8 @@ namespace Acestrap.UI
                     });
                 }
 
-                // Always clear fullscreen color effect when Roblox session ends
+                // Always clear overlays when Roblox session ends
+                RealtimeShaderService.Shutdown();
                 FullscreenColorShaders.Shutdown();
             }
             catch (Exception ex)

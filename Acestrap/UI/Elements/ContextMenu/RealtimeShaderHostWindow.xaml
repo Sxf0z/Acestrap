@@ -1,0 +1,15 @@
+<Window x:Class="Acestrap.UI.Elements.ContextMenu.RealtimeShaderHostWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Acestrap Shader Host"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        ShowActivated="False"
+        Focusable="False"
+        IsHitTestVisible="False">
+    <Image x:Name="OutputImage" Stretch="Fill" IsHitTestVisible="False" />
+</Window>

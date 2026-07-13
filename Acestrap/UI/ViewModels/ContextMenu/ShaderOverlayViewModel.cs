@@ -7,8 +7,8 @@ namespace Acestrap.UI.ViewModels.ContextMenu
 {
     public class ShaderOverlayViewModel : NotifyPropertyChangedViewModel
     {
-        private ShaderPreset _selectedPreset = FullscreenColorShaders.Current;
-        private string _statusText = "Pick a preset and click Apply now.";
+        private RealtimeShaderMode _mode = RealtimeShaderService.CurrentMode;
+        private string _statusText = "Pick Glossy Refraction and press Start for real glass/refraction.";
 
         public string GpuSummary
         {
@@ -19,98 +19,46 @@ namespace Acestrap.UI.ViewModels.ContextMenu
             }
         }
 
-        public IEnumerable<ShaderPreset> Presets => Enum.GetValues<ShaderPreset>();
+        public IEnumerable<RealtimeShaderMode> RealtimeModes => Enum.GetValues<RealtimeShaderMode>();
 
-        public ShaderPreset SelectedPreset
+        public RealtimeShaderMode SelectedMode
         {
-            get => _selectedPreset;
-            set
-            {
-                _selectedPreset = value;
-                OnPropertyChanged(nameof(SelectedPreset));
-            }
+            get => _mode;
+            set { _mode = value; OnPropertyChanged(nameof(SelectedMode)); }
         }
 
         public string StatusText
         {
             get => _statusText;
-            set
-            {
-                _statusText = value;
-                OnPropertyChanged(nameof(StatusText));
-            }
+            set { _statusText = value; OnPropertyChanged(nameof(StatusText)); }
         }
 
-        public bool DisablePostFx
+        public ICommand StartCommand => new RelayCommand(Start);
+        public ICommand StopCommand => new RelayCommand(Stop);
+
+        private void Start()
         {
-            get => App.FastFlags.GetPreset("Rendering.DisablePostFx") == "True";
-            set => App.FastFlags.SetPreset("Rendering.DisablePostFx", value ? "True" : null);
+            if (SelectedMode == RealtimeShaderMode.Off)
+                SelectedMode = RealtimeShaderMode.GlossyRefraction;
+
+            if (RobloxWindowFinder.FindRobloxMainWindow() == IntPtr.Zero)
+            {
+                StatusText = "Roblox not found — launch the game first.";
+                return;
+            }
+
+            RealtimeShaderService.SetMode(SelectedMode);
+            App.Settings.Prop.ActiveRealtimeShaderMode = SelectedMode.ToString();
+            try { App.Settings.Save(); } catch { /* ignore */ }
+            StatusText = $"Live: {SelectedMode} (refraction + gloss + bloom).";
         }
 
-        public string TargetFpsText
+        private void Stop()
         {
-            get => App.FastFlags.GetPreset("Rendering.TargetFps") ?? "";
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    App.FastFlags.SetPreset("Rendering.TargetFps", null);
-                else if (int.TryParse(value, out int fps) && fps >= 0 && fps <= 10000)
-                    App.FastFlags.SetPreset("Rendering.TargetFps", fps.ToString());
-            }
-        }
-
-        public ICommand ApplyCommand => new RelayCommand(Apply);
-        public ICommand ResetCommand => new RelayCommand(Reset);
-        public ICommand SaveFlagsCommand => new RelayCommand(SaveFlags);
-
-        private void Apply()
-        {
-            bool ok = FullscreenColorShaders.Apply(SelectedPreset);
-            if (ok)
-            {
-                StatusText = SelectedPreset == ShaderPreset.Off
-                    ? "Filter off — colors restored."
-                    : $"Applied “{SelectedPreset}”. Look at your desktop/Roblox — colors should change now.";
-                try
-                {
-                    App.Settings.Prop.ActiveShaderPreset = SelectedPreset.ToString();
-                    App.Settings.Save();
-                }
-                catch { /* non-fatal */ }
-            }
-            else
-            {
-                StatusText = "Failed to apply filter. MagInitialize/MagSetFullscreenColorEffect was blocked.";
-            }
-        }
-
-        private void Reset()
-        {
-            SelectedPreset = ShaderPreset.Off;
-            FullscreenColorShaders.Reset();
-            StatusText = "Filter off — colors restored.";
-            try
-            {
-                App.Settings.Prop.ActiveShaderPreset = nameof(ShaderPreset.Off);
-                App.Settings.Save();
-            }
-            catch { /* non-fatal */ }
-            OnPropertyChanged(nameof(SelectedPreset));
-        }
-
-        private void SaveFlags()
-        {
-            try
-            {
-                App.FastFlags.Save();
-                App.Settings.Save();
-                StatusText = "FastFlags saved (apply on next Roblox launch via Acestrap).";
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteException("ShaderOverlayViewModel::SaveFlags", ex);
-                StatusText = "Failed to save FastFlags.";
-            }
+            RealtimeShaderService.Stop();
+            SelectedMode = RealtimeShaderMode.Off;
+            StatusText = "Stopped.";
+            OnPropertyChanged(nameof(SelectedMode));
         }
     }
 }
