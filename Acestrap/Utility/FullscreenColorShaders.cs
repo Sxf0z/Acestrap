@@ -102,27 +102,6 @@ namespace Acestrap.Utility
             }
         }
 
-        private static MAGCOLOREFFECT BuildEffect(ShaderPreset preset)
-        {
-            // 5x5 row-major color matrix (transform + translation in last column of first 4 rows)
-            float[] m = preset switch
-            {
-                ShaderPreset.Off => Identity(),
-                ShaderPreset.Vibrant => Saturation(1.55f),
-                ShaderPreset.Cinematic => Multiply(
-                    Contrast(1.18f),
-                    Multiply(Saturation(0.92f), Tint(0.96f, 0.98f, 1.06f))),
-                ShaderPreset.Cool => Multiply(Saturation(1.15f), Tint(0.90f, 0.97f, 1.18f)),
-                ShaderPreset.Warm => Multiply(Saturation(1.20f), Tint(1.18f, 1.02f, 0.88f)),
-                ShaderPreset.HighContrast => Multiply(Contrast(1.45f), Saturation(1.10f)),
-                ShaderPreset.SoftGlow => Multiply(Brightness(0.08f), Multiply(Contrast(0.95f), Saturation(1.08f))),
-                ShaderPreset.Clarity => Multiply(Contrast(1.22f), Saturation(1.12f)),
-                _ => Identity()
-            };
-
-            return new MAGCOLOREFFECT { transform = m };
-        }
-
         private static float[] Identity() => new float[]
         {
             1, 0, 0, 0, 0,
@@ -203,11 +182,34 @@ namespace Acestrap.Utility
             return r;
         }
 
+        // Native MAGCOLOREFFECT is float transform[5][5] — use fixed buffer for reliable marshaling.
         [StructLayout(LayoutKind.Sequential)]
-        private struct MAGCOLOREFFECT
+        private unsafe struct MAGCOLOREFFECT
         {
-            [MarshalAs(UnmanagedType.ByValArray, SizeConst = 25)]
-            public float[] transform;
+            public fixed float transform[25];
+        }
+
+        private static unsafe MAGCOLOREFFECT BuildEffect(ShaderPreset preset)
+        {
+            float[] m = preset switch
+            {
+                ShaderPreset.Off => Identity(),
+                ShaderPreset.Vibrant => Saturation(1.55f),
+                ShaderPreset.Cinematic => Multiply(
+                    Contrast(1.18f),
+                    Multiply(Saturation(0.92f), Tint(0.96f, 0.98f, 1.06f))),
+                ShaderPreset.Cool => Multiply(Saturation(1.15f), Tint(0.90f, 0.97f, 1.18f)),
+                ShaderPreset.Warm => Multiply(Saturation(1.20f), Tint(1.18f, 1.02f, 0.88f)),
+                ShaderPreset.HighContrast => Multiply(Contrast(1.45f), Saturation(1.10f)),
+                ShaderPreset.SoftGlow => Multiply(Brightness(0.08f), Multiply(Contrast(0.95f), Saturation(1.08f))),
+                ShaderPreset.Clarity => Multiply(Contrast(1.22f), Saturation(1.12f)),
+                _ => Identity()
+            };
+
+            var effect = new MAGCOLOREFFECT();
+            for (int i = 0; i < 25; i++)
+                effect.transform[i] = m[i];
+            return effect;
         }
 
         [DllImport("Magnification.dll", CallingConvention = CallingConvention.StdCall)]

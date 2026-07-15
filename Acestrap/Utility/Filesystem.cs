@@ -13,7 +13,7 @@ namespace Acestrap.Utility
         {
             foreach (var drive in DriveInfo.GetDrives())
             {
-                // https://github.com/acestrap/acestrap/issues/1648#issuecomment-2192571030
+                // https://github.com/Sxf0z/Acestrap/issues/1648#issuecomment-2192571030
                 if (path.ToUpperInvariant().StartsWith(drive.Name))
                     return drive.AvailableFreeSpace;
             }

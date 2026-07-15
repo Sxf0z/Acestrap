@@ -18,13 +18,11 @@ namespace Acestrap
 #else
         public const string ProjectName = "Acestrap";
 #endif
-        public const string ProjectOwner = "Acestrap";
-        // TODO: set to the real Acestrap GitHub repo when published (do not point at bloxstraplabs/bloxstrap).
-        public const string ProjectRepository = "acestrap/acestrap";
-        // TODO: replace placeholders when project site/docs exist.
-        public const string ProjectDownloadLink = "https://github.com/acestrap/acestrap/releases";
-        public const string ProjectHelpLink = "https://github.com/acestrap/acestrap#readme";
-        public const string ProjectSupportLink = "https://github.com/acestrap/acestrap/issues/new";
+        public const string ProjectOwner = "Sxf0z";
+        public const string ProjectRepository = "Sxf0z/Acestrap";
+        public const string ProjectDownloadLink = "https://github.com/Sxf0z/Acestrap/releases";
+        public const string ProjectHelpLink = "https://github.com/Sxf0z/Acestrap#readme";
+        public const string ProjectSupportLink = "https://github.com/Sxf0z/Acestrap/issues/new";
 
         public const string RobloxPlayerAppName = "RobloxPlayerBeta";
         public const string RobloxStudioAppName = "RobloxStudioBeta";

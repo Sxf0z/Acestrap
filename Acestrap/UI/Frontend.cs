@@ -24,7 +24,7 @@ namespace Acestrap.UI
 
             string info = String.Format(
                 Strings.Dialog_PlayerError_FailedLaunch,
-                $"https://github.com/acestrap/acestrap#readme"
+                $"https://github.com/Sxf0z/Acestrap#readme"
             );
 
             ShowMessageBox(info, MessageBoxImage.Error);

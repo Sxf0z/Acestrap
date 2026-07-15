@@ -8,7 +8,7 @@
       xmlns:dmodels="clr-namespace:Acestrap.UI.ViewModels.Settings"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance dmodels:ShadersViewModel, IsDesignTimeCreatable=True}"
-      d:DesignHeight="1100" d:DesignWidth="800"
+      d:DesignHeight="1400" d:DesignWidth="800"
       Title="ShadersPage"
       Scrollable="True">
     <StackPanel Margin="0,0,14,14">
@@ -18,9 +18,9 @@
 
         <Border Background="#332E7D32" CornerRadius="8" Padding="12" Margin="0,0,0,16">
             <StackPanel>
-                <TextBlock FontWeight="SemiBold" Text="Glossy refraction (realtime)" />
+                <TextBlock FontWeight="SemiBold" Text="Realtime post-process (ban-safe design)" />
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
-                           Text="Captures the Roblox window and runs a real multi-pass shader (refraction waves, chromatic aberration, specular gloss, bloom). This is external post-process — not a DLL inject into Roblox. Start Roblox first, then click Start." />
+                           Text="Native-resolution capture + surface-aware SSR (glossy floors/shiny materials), unsharp clarity, highlight bloom. No full-screen red/blue 3D fringe. Async worker so Roblox keeps its FPS. Borderless windowed recommended. No DLL inject." />
             </StackPanel>
         </Border>
 
@@ -29,9 +29,10 @@
             <TextBlock Text="{Binding GpuVendorLabel}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" />
         </controls:OptionControl>
 
-        <TextBlock Text="Realtime glossy shaders" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
-        <controls:OptionControl Header="Effect" Description="Glossy Refraction is the main look you asked for.">
-            <ComboBox Width="220" Padding="8,4" ItemsSource="{Binding RealtimeModes}" SelectedItem="{Binding SelectedRealtimeMode, Mode=TwoWay}">
+        <TextBlock Text="Realtime effects" FontSize="16" FontWeight="Medium" Margin="0,16,0,8" />
+        <controls:OptionControl Header="Effect"
+                                Description="Glossy Reflections / Soft Ray-Trace Look / Deep Shadows are the main looks. Soft Ray-Trace is multi-sample SSR, not RTX.">
+            <ComboBox Width="240" Padding="8,4" ItemsSource="{Binding RealtimeModes}" SelectedItem="{Binding SelectedRealtimeMode, Mode=TwoWay}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
@@ -41,7 +42,7 @@
         </controls:OptionControl>
 
         <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-            <ui:Button Content="Start glossy shaders" Appearance="Primary" Margin="0,0,8,0" Command="{Binding StartRealtimeCommand}" />
+            <ui:Button Content="Start shaders" Appearance="Primary" Margin="0,0,8,0" Command="{Binding StartRealtimeCommand}" />
             <ui:Button Content="Stop" Command="{Binding StopRealtimeCommand}" />
             <ui:Button Content="Open F4 menu" Margin="8,0,0,0" Command="{Binding OpenOverlayCommand}" />
         </StackPanel>
@@ -52,14 +53,22 @@
             <ui:ToggleSwitch IsChecked="{Binding EnableF4Overlay, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <controls:OptionControl Header="Auto-start last glossy effect with Roblox"
+        <controls:OptionControl Header="Auto-start last effect with Roblox"
                                 Description="When the watcher starts, re-enable your last realtime shader mode.">
             <ui:ToggleSwitch IsChecked="{Binding RestoreOnLaunch, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <TextBlock Text="Simple color filter (optional)" FontSize="16" FontWeight="Medium" Margin="0,20,0,8" />
+        <TextBlock Text="Engine visuals (real Roblox lighting / shadows)" FontSize="16" FontWeight="Medium" Margin="0,20,0,8" />
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                   Text="Fullscreen color matrix only (not refraction). Turn off glossy shaders first if you use this." />
+                   Text="These write ClientAppSettings FastFlags only (same as Engine Settings). They improve real in-engine Future lighting and shadows — not an overlay. Requires Roblox relaunch." />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <ui:Button Content="Apply quality visuals" Appearance="Primary" Margin="0,0,8,0" Command="{Binding ApplyEngineVisualsCommand}" />
+            <ui:Button Content="Clear engine overrides" Command="{Binding ClearEngineVisualsCommand}" />
+        </StackPanel>
+
+        <TextBlock Text="Simple color filter (optional)" FontSize="16" FontWeight="Medium" Margin="0,8,0,8" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   Text="Fullscreen color matrix only (saturation / contrast). Turn off realtime shaders first if you use this." />
         <controls:OptionControl Header="Color preset">
             <ComboBox Width="200" Padding="8,4" ItemsSource="{Binding ColorPresets}" SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}">
                 <ComboBox.ItemTemplate>
@@ -78,7 +87,17 @@
             <StackPanel>
                 <TextBlock FontWeight="SemiBold" Text="What you should see" TextWrapping="Wrap" />
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="With Roblox open and glossy shaders started: wavy glass refraction, RGB split at edges, bright specular bloom. Mouse clicks pass through the overlay into Roblox. Press F4 for the control menu. If the overlay is black, Roblox is blocking capture — try borderless window mode." />
+                           Text="With Roblox open and shaders started: glossy reflections on bright surfaces, RGB glass edges, bloom on highlights, deeper contact shadows (Deep Shadows mode). Mouse clicks pass through the overlay. Prefer borderless windowed if capture is black. F4 opens the control menu." />
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                           Text="Ban honesty: we never inject dxgi.dll / ReShade into Roblox. No third-party tool can promise zero risk, but external capture overlays and ClientAppSettings flags are the low-risk category. True hardware ray tracing inside Roblox is not available without engine support." />
+            </StackPanel>
+        </ui:CardControl>
+
+        <ui:CardControl Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" Text="Driver filters (optional, also external)" TextWrapping="Wrap" />
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="{Binding DriverGuidance}" />
             </StackPanel>
         </ui:CardControl>
     </StackPanel>

@@ -14,10 +14,16 @@ namespace Acestrap.UI.Elements.ContextMenu
 
         private void Close_Click(object sender, RoutedEventArgs e) => Hide();
 
-        private void Window_Closed(object sender, EventArgs e)
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
-            // Do not force Reset on hide — user may want effect while menu is closed.
-            // Full shutdown happens when the watcher disposes.
+            // Title-bar X should hide, not destroy — allows F4 to reopen reliably
+            if (e is not null)
+            {
+                e.Cancel = true;
+                Hide();
+                return;
+            }
+            base.OnClosing(e);
         }
     }
 }

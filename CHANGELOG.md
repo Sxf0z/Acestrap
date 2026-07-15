@@ -17,7 +17,7 @@ All notable changes for the Acestrap fork are listed here.
 - One-time **copy** migration from `%LocalAppData%\Bloxstrap` when Acestrap has no settings yet.
 - **BloxstrapRPC** wire protocol kept for third-party games; also accepts `[AcestrapRPC]`. C# models live under `Acestrap.Models.AcestrapRPC`.
 - Auto-update and analytics **disabled by default**; no polling of `bloxstraplabs/bloxstrap` or `services.bloxstraplabs.com`.
-- Icon/image **filenames** renamed; pixel content unchanged (`// TODO: swap artwork`).
+- Icon/image filenames renamed; **new Acestrap spade logo** applied to `Acestrap.ico`, `IconAcestrap.ico`, and `Images/*` (classic purple mark kept as IconAcestrapClassic).
 - CI artifact and publish paths updated; Winget id placeholder `Acestrap.Acestrap`.
 - `global.json` updated for modern .NET SDK roll-forward (still targets `net6.0-windows`).
 
@@ -42,8 +42,10 @@ All notable changes for the Acestrap fork are listed here.
 ### Shaders + cleanup
 
 - **Removed** Quick Profiles (bad UX; individual Engine Settings controls kept)
-- **Shaders** tab: detects NVIDIA / AMD / Intel and explains safe vendor overlays
-- **F4 visual overlay** while Roblox runs (Acestrap watcher) — config only, **no ReShade inject**
+- **Shaders** tab: multi-pass SkSL realtime effects (glossy SSR, bloom, soft AO/contact shadows, Soft Ray-Trace Look, Deep Shadows)
+- Capture reliability: black-frame detection, screen fallback, `WDA_EXCLUDEFROMCAPTURE` on overlay
+- **Engine quality visuals** one-click ClientAppSettings pack (Future lighting + shadows + FRM)
+- **F4** control menu while Roblox runs — **no ReShade / dxgi inject**
 - Documented why RoShade/Bloxshade-style injection is not shipped (Hyperion + ban risk)
 
 ### Phase 6 — Docs

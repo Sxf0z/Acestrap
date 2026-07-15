@@ -1562,7 +1562,7 @@ namespace Acestrap
 
                         Frontend.ShowConnectivityDialog(
                             Strings.Dialog_Connectivity_UnableToDownload,
-                            String.Format(Strings.Dialog_Connectivity_UnableToDownloadReason, "[https://github.com/acestrap/acestrap#readme](https://github.com/acestrap/acestrap#readme)"),
+                            String.Format(Strings.Dialog_Connectivity_UnableToDownloadReason, "[https://github.com/Sxf0z/Acestrap#readme](https://github.com/Sxf0z/Acestrap#readme)"),
                             MessageBoxImage.Error,
                             ex
                         );

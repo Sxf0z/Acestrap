@@ -11,7 +11,7 @@ namespace Acestrap.UI.ViewModels.Settings
         private readonly GpuDetection.GpuInfo _gpu = GpuDetection.Detect();
         private RealtimeShaderMode _realtimeMode = RealtimeShaderService.CurrentMode;
         private ShaderPreset _colorPreset = FullscreenColorShaders.Current;
-        private string _statusText = "Start Roblox, pick Glossy Refraction, then click Start.";
+        private string _statusText = "Start Roblox, pick Glossy Reflections or Soft Ray-Trace Look, then click Start.";
         private static ShaderOverlayWindow? _settingsOverlay;
 
         public string GpuName => string.IsNullOrWhiteSpace(_gpu.Name) ? "Unknown" : _gpu.Name;
@@ -25,8 +25,16 @@ namespace Acestrap.UI.ViewModels.Settings
         };
 
         public string SafetySummary =>
-            "Glossy refraction is a realtime capture shader (refraction + chromatic + bloom) drawn over Roblox. " +
-            "It does not inject DLLs into RobloxPlayerBeta. For true in-process ReShade, Hyperion often blocks it — we do not ship injectors.";
+            "Realtime effects are multi-pass shaders (SSR reflections, bloom, soft shadows) drawn over Roblox from a separate process. " +
+            "Acestrap does not inject DLLs into RobloxPlayerBeta. Engine Visuals use ClientAppSettings FastFlags only.";
+
+        public string DriverGuidance => _gpu.Vendor switch
+        {
+            GpuVendor.Nvidia => "NVIDIA: Alt+F3 Freestyle / Game Filters apply driver post-process without modifying Roblox. Safe companion to Acestrap overlays.",
+            GpuVendor.Amd => "AMD: Adrenalin Gaming → Game Overlay / Radeon Image Sharpening & filters. External to the Roblox process.",
+            GpuVendor.Intel => "Intel: Arc Control / graphics control panel game filters. External to the Roblox process.",
+            _ => "Use your GPU vendor’s game filter overlay if available — it runs outside Roblox and pairs well with Acestrap."
+        };
 
         public IEnumerable<RealtimeShaderMode> RealtimeModes => Enum.GetValues<RealtimeShaderMode>();
         public IEnumerable<ShaderPreset> ColorPresets => Enum.GetValues<ShaderPreset>();
@@ -66,6 +74,8 @@ namespace Acestrap.UI.ViewModels.Settings
         public ICommand ApplyColorCommand => new RelayCommand(ApplyColor);
         public ICommand ResetColorCommand => new RelayCommand(ResetColor);
         public ICommand OpenOverlayCommand => new RelayCommand(OpenOverlay);
+        public ICommand ApplyEngineVisualsCommand => new RelayCommand(ApplyEngineVisuals);
+        public ICommand ClearEngineVisualsCommand => new RelayCommand(ClearEngineVisuals);
 
         private void StartRealtime()
         {
@@ -83,7 +93,7 @@ namespace Acestrap.UI.ViewModels.Settings
             App.Settings.Prop.ActiveRealtimeShaderMode = SelectedRealtimeMode.ToString();
             try { App.Settings.Save(); } catch { /* ignore */ }
 
-            StatusText = $"Running {SelectedRealtimeMode}. You should see glass/refraction/bloom on the Roblox window. Click Stop to disable.";
+            StatusText = $"Running {SelectedRealtimeMode} at native resolution (surface SSR + clarity). Stop to disable.";
         }
 
         private void StopRealtime()
@@ -92,7 +102,7 @@ namespace Acestrap.UI.ViewModels.Settings
             SelectedRealtimeMode = RealtimeShaderMode.Off;
             App.Settings.Prop.ActiveRealtimeShaderMode = nameof(RealtimeShaderMode.Off);
             try { App.Settings.Save(); } catch { /* ignore */ }
-            StatusText = "Realtime glossy shaders stopped.";
+            StatusText = "Realtime shaders stopped.";
             OnPropertyChanged(nameof(SelectedRealtimeMode));
         }
 
@@ -120,6 +130,65 @@ namespace Acestrap.UI.ViewModels.Settings
             _settingsOverlay ??= new ShaderOverlayWindow();
             _settingsOverlay.Show();
             _settingsOverlay.Activate();
+        }
+
+        /// <summary>
+        /// Best-effort ClientAppSettings pack for real in-engine lighting/shadows (requires relaunch).
+        /// </summary>
+        private void ApplyEngineVisuals()
+        {
+            try
+            {
+                // Future lighting (phase 3) — real engine shadow maps / lighting tech
+                App.FastFlags.SetPreset("Rendering.Lighting.Voxel", null);
+                App.FastFlags.SetPreset("Rendering.Lighting.ShadowMap", null);
+                App.FastFlags.SetPreset("Rendering.Lighting.Future", "True");
+
+                // Keep post-FX enabled for bloom-like engine effects
+                App.FastFlags.SetPreset("Rendering.DisablePostFx", "False");
+
+                // Stronger shadows when the flag is honored
+                App.FastFlags.SetPreset("Rendering.ShadowIntensity", "2");
+
+                // High FRM quality (1–21 typical); 16 is a solid quality target
+                App.FastFlags.SetPreset("Rendering.FrmQuality", "16");
+
+                // Prefer D3D11 for widest compatibility with Future lighting
+                App.FastFlags.SetPreset("Rendering.Mode.Direct3D11", "True");
+                App.FastFlags.SetPreset("Rendering.Mode.Vulkan", null);
+                App.FastFlags.SetPreset("Rendering.Mode.OpenGL", null);
+
+                App.FastFlags.Save();
+                StatusText = "Engine quality visuals saved (Future lighting, shadows, FRM 16, post-FX on). Relaunch Roblox to apply.";
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("ShadersViewModel::ApplyEngineVisuals", ex);
+                StatusText = "Failed to write engine visual FastFlags.";
+            }
+        }
+
+        private void ClearEngineVisuals()
+        {
+            try
+            {
+                App.FastFlags.SetPreset("Rendering.Lighting.Voxel", null);
+                App.FastFlags.SetPreset("Rendering.Lighting.ShadowMap", null);
+                App.FastFlags.SetPreset("Rendering.Lighting.Future", null);
+                App.FastFlags.SetPreset("Rendering.DisablePostFx", null);
+                App.FastFlags.SetPreset("Rendering.ShadowIntensity", null);
+                App.FastFlags.SetPreset("Rendering.FrmQuality", null);
+                App.FastFlags.SetPreset("Rendering.Mode.Direct3D11", null);
+                App.FastFlags.SetPreset("Rendering.Mode.Vulkan", null);
+                App.FastFlags.SetPreset("Rendering.Mode.OpenGL", null);
+                App.FastFlags.Save();
+                StatusText = "Engine visual overrides cleared. Relaunch Roblox to apply.";
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("ShadersViewModel::ClearEngineVisuals", ex);
+                StatusText = "Failed to clear engine visual FastFlags.";
+            }
         }
     }
 }

@@ -22,7 +22,7 @@
 
         <ui:TitleBar Grid.Row="0" Padding="8" Title="Acestrap Glossy Shaders (F4)"
                      ShowMinimize="False" ShowMaximize="False" CanMaximize="False"
-                     Icon="pack://application:,,,/Acestrap.ico" />
+                     Icon="pack://application:,,,/Resources/AcestrapLogo.png" />
 
         <StackPanel Grid.Row="1" Margin="16">
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"

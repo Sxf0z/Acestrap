@@ -1,78 +1,84 @@
 # Acestrap
 
-**Acestrap** is an independent fork of [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap) — a third-party alternative to the standard Roblox bootstrapper for Windows, with extra configuration and cosmetic options.
+Alternative Roblox bootstrapper for Windows. Fork of [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap) with rebranding, engine/visual settings, and optional external post-process shaders.
 
-> [!IMPORTANT]
-> Acestrap is **not** affiliated with Roblox Corporation, pizzaboxer, or bloxstraplabs. Download only from sources you trust.
+Not affiliated with Roblox Corporation, pizzaboxer, or bloxstraplabs.
 
-> [!CAUTION]
-> This project does **not** inject into Roblox’s process or bypass client anti-tamper. Features stay in the same category as upstream: FastFlags / `ClientAppSettings`, content mods, and presentation (e.g. Discord Rich Presence).
+## What it does
 
-## Credits
+Acestrap sits in front of the official Roblox client the same way Bloxstrap does: it installs/updates the player, applies your mods and FastFlags, then launches the game.
 
-Acestrap is based on **Bloxstrap** by **pizzaboxer** / [bloxstraplabs](https://github.com/bloxstraplabs/bloxstrap), MIT-licensed. See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
+- **FastFlags / ClientAppSettings** — lighting technology, FPS target, MSAA, shadows, graphics API preference, and a full flag editor
+- **Content mods** — cursors, death/movement sounds, fonts, avatar background, etc.
+- **Discord Rich Presence** — activity tracking; still understands game `[BloxstrapRPC]` messages (and `[AcestrapRPC]`)
+- **Server region** — optional lookup via ipinfo.io when activity tracking is on
+- **Shaders (optional)** — external capture overlay (refraction / SSR-style / bloom). No DLL inject into `RobloxPlayerBeta`. Use borderless windowed for best results
+- **Side-by-side with Bloxstrap** — different install folder, mutexes, and uninstall key (`%LocalAppData%\Acestrap`)
 
-## Features
+What it does **not** do: inject into the Roblox process, rename the player binary for Ansel, or try to hide from Hyperion.
 
-- Discord Rich Presence (with game integration via log RPC; still accepts legacy `[BloxstrapRPC]` messages)
-- Content mods (cursors, sounds, fonts, etc.)
-- Server region lookup (via [ipinfo.io](https://ipinfo.io))
-- Engine settings / FastFlags, including a **Visual Effects** panel (lighting technology, texture/MSAA, FPS target, and related FFlag presets)
-- Optional migration of settings and mods from an existing Bloxstrap install directory
+## Download
 
-See [FEATURES.md](FEATURES.md) for research notes, deferred items (e.g. experimental shaders), and non-goals.
+Grab the latest build from **[Releases](https://github.com/Sxf0z/Acestrap/releases)**.
 
-## Requirements
+| Asset | Notes |
+|--------|--------|
+| `Acestrap-x64.exe` | Self-contained x64 build. No separate .NET install required. |
 
-- Windows 10 or later
-- [.NET 6 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/6.0) (or newer desktop runtime that can run `net6.0-windows` apps)
+Windows 10 or later (64-bit). SmartScreen may warn on first run for new unsigned builds — prefer the release published on this repo.
 
-## Building
+## Install
+
+1. Download `Acestrap-x64.exe` from Releases.
+2. Run it. The first launch walks through install (default path: `%LocalAppData%\Acestrap`).
+3. Use **Launch Roblox** from the menu, or open a Roblox place in the browser as usual once Acestrap owns the `roblox-player` protocol.
+
+If you already use Bloxstrap, Acestrap can **copy** settings and `Modifications` from `%LocalAppData%\Bloxstrap` when its own config is empty. It does not remove Bloxstrap.
+
+## Build from source
+
+Requires [.NET 6 SDK](https://dotnet.microsoft.com/download/dotnet/6.0) (or newer with net6 targeting pack) and Windows.
 
 ```powershell
-git clone --recursive <your-acestrap-repo-url>
+git clone --recursive https://github.com/Sxf0z/Acestrap.git
 cd Acestrap
 dotnet restore Acestrap.sln
 dotnet build Acestrap.sln -c Release
 ```
 
-Publish a single-file build:
+Single-file self-contained publish (same style as the release asset):
 
 ```powershell
-dotnet publish -p:PublishSingleFile=true -r win-x64 -c Release --self-contained false .\Acestrap\Acestrap.csproj
+dotnet publish .\Acestrap\Acestrap.csproj `
+  -c Release -r win-x64 `
+  -p:PublishSingleFile=true `
+  -p:SelfContained=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true
 ```
 
-Output lands under `Acestrap\bin\Release\net6.0-windows\...`.
+Output: `Acestrap\bin\Release\net6.0-windows\win-x64\publish\Acestrap.exe`
 
-## Installing (from a build)
+The `wpfui` folder is a git submodule (WPF UI toolkit). `--recursive` clones it; if you forgot:
 
-Run the published `Acestrap.exe`. Default install location is `%LocalAppData%\Acestrap`. You can keep Bloxstrap installed at the same time; product names, mutexes, and uninstall keys differ.
-
-If `%LocalAppData%\Bloxstrap` has settings and Acestrap does not, the installer **copies** settings and `Modifications` into the Acestrap folder (it does not delete the Bloxstrap install).
-
-## Configuration notes
-
-| Setting | Default in Acestrap | Why |
-|---------|---------------------|-----|
-| Check for updates | Off | No Acestrap release host is assumed yet; do not pull upstream Bloxstrap builds |
-| Analytics | Off | Do not send metrics to upstream Bloxstrap services |
-
-Point `App.ProjectRepository` at your real GitHub repo before enabling updates.
-
-## Game integration (RPC)
-
-Experiences that print:
-
-```text
-[BloxstrapRPC] { ...json... }
+```powershell
+git submodule update --init --recursive
 ```
 
-continue to work. New integrations may use `[AcestrapRPC]` instead. See `REBRAND_NOTES.md`.
+## Configuration
+
+Settings live under `%LocalAppData%\Acestrap` (`Settings.json`, mods, logs).
+
+| Default | Reason |
+|---------|--------|
+| Update checks off | Point updates at this repo before turning them on |
+| Analytics off | No telemetry to upstream Bloxstrap services |
+
+## Credits
+
+- **Bloxstrap** by [pizzaboxer](https://github.com/pizzaboxer) / [bloxstraplabs](https://github.com/bloxstraplabs/bloxstrap) — MIT. See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
+- [WPF UI](https://github.com/lepoco/wpfui) (via submodule).
 
 ## License
 
-MIT — original copyright retained for Bloxstrap (`Copyright (c) 2022 pizzaboxer`). See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
-
-## UI library
-
-Uses [WPF UI](https://github.com/lepoco/wpfui) via the `wpfui` submodule (historically the bloxstraplabs fork).
+MIT. Original Bloxstrap copyright retained (`Copyright (c) 2022 pizzaboxer`).

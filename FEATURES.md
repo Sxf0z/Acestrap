@@ -97,16 +97,24 @@ Plus existing presets: MSAA, texture quality, DPI scale fix.
 ### Shipped in Acestrap
 
 1. **Shaders** settings tab: WMI GPU vendor detection (NVIDIA / AMD / Intel) + vendor-specific guidance.
-2. **F4 overlay** (optional, default on): while the Acestrap watcher runs with Roblox, F4 toggles a floating menu for **ClientAppSettings visual flags**. This is **not** ReShade. Effects usually need a Roblox relaunch.
-3. **Engine Settings Visual Effects** remain the supported in-app graphics knobs.
+2. **Realtime multi-pass shaders** (capture → SkSL → click-through overlay):
+   - Glossy reflections / crystal glass / wet rainy / chrome bloom
+   - Cinematic SSR + **Soft Ray-Trace Look** (multi-sample *screen-space* reflections — not hardware RTX)
+   - **Deep Shadows** (soft AO + contact-shadow approximation)
+   - Dual-resolution bloom + fresnel-style specular
+   - Overlay uses `WDA_EXCLUDEFROMCAPTURE` when available so capture does not feed back into itself
+3. **F4 overlay** (optional, default on): while the Acestrap watcher runs with Roblox, F4 toggles a floating control menu.
+4. **Engine quality visuals** button: ClientAppSettings pack (Future lighting, shadow intensity, FRM, post-FX) — real in-engine shadows/lighting; requires relaunch.
+5. **Engine Settings Visual Effects** remain available as individual FastFlag controls.
 
 ### Explicitly not shipped
 
 - Injecting `dxgi.dll` / ReShade into `RobloxPlayerBeta`
 - Renaming the Roblox executable to spoof another game
 - Any technique whose purpose is to hide from Hyperion
+- True hardware ray tracing inside the Roblox client (not available without engine support)
 
-**Ban honesty:** No third-party filter can promise “cannot ban.” Driver overlays are least invasive. Injectors are the category most associated with modified-client risk; Acestrap refuses them.
+**Ban honesty:** No third-party filter can promise “cannot ban.” External capture overlays and ClientAppSettings are the low-risk category. Injectors are the category most associated with modified-client risk; Acestrap refuses them.
 
 ---
 

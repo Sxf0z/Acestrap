@@ -25,7 +25,7 @@
 
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Acestrap_Analytics_Title}"
-            Description="{Binding Source={x:Static resources:Strings.Menu_Acestrap_Analytics_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/acestrap/acestrap#readme'}">
+            Description="{Binding Source={x:Static resources:Strings.Menu_Acestrap_Analytics_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/Sxf0z/Acestrap#readme'}">
             <ui:ToggleSwitch IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}" />
         </controls:OptionControl>
 

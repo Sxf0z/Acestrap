@@ -5,8 +5,8 @@ namespace Acestrap.UI.ViewModels.Installer
         // formatting is done here instead of in xaml, it's just a bit easier
         public string MainText => String.Format(
             Strings.Installer_Welcome_MainText,
-            "[github.com/acestrap/acestrap](https://github.com/acestrap/acestrap)",
-            "[github.com/acestrap/acestrap](https://github.com/acestrap/acestrap)"
+            "[github.com/Sxf0z/Acestrap](https://github.com/Sxf0z/Acestrap)",
+            "[github.com/Sxf0z/Acestrap](https://github.com/Sxf0z/Acestrap)"
         );
 
         public string VersionNotice { get; private set; } = "";

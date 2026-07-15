@@ -11,5 +11,10 @@
         ShowActivated="False"
         Focusable="False"
         IsHitTestVisible="False">
-    <Image x:Name="OutputImage" Stretch="Fill" IsHitTestVisible="False" />
+    <Image x:Name="OutputImage"
+           Stretch="Fill"
+           IsHitTestVisible="False"
+           SnapsToDevicePixels="True"
+           RenderOptions.BitmapScalingMode="NearestNeighbor"
+           RenderOptions.EdgeMode="Aliased" />
 </Window>

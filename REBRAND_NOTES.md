@@ -25,7 +25,7 @@ Living document for ambiguous / breaking choices during the Bloxstrap → Acestr
 
 **Decision: do not poll `bloxstraplabs/bloxstrap`.**
 
-- `ProjectRepository` set to placeholder `acestrap/acestrap` (no real remote assumed).
+- `ProjectRepository` set to placeholder `Sxf0z/Acestrap` (no real remote assumed).
 - Default `CheckForUpdates = false` until a real release host exists.
 - `GetLatestRelease()` still uses `ProjectRepository` when checks are enabled.
 - Download / help / support URLs: placeholders (`#` / empty docs path) or local README guidance — **not** bloxstraplabs.com.

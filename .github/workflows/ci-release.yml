@@ -1,90 +1,67 @@
 name: CI (Release)
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
 
 jobs:
   build:
     runs-on: windows-latest
 
-    outputs:
-      artifact-id: ${{ steps.upload-artifact.outputs.artifact-id }}
-
     steps:
-    - uses: actions/checkout@v6
-      with:
-        submodules: true
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-    - uses: actions/setup-dotnet@v5
-      with:
-        dotnet-version: '6.0.x'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
 
-    - name: Restore dependencies
-      run: dotnet restore
+      - name: Restore
+        run: dotnet restore Acestrap.sln
 
-    - name: Build
-      run: dotnet build -c Release --no-restore
+      - name: Build
+        run: dotnet build Acestrap.sln -c Release --no-restore
 
-    - name: Publish
-      run: dotnet publish -p:PublishSingleFile=true -p:CommitHash=${{ github.sha }} -p:CommitRef=${{ github.ref_type }}/${{ github.ref_name }} -r win-x64 -c Release --self-contained false .\Acestrap\Acestrap.csproj
+      - name: Publish (self-contained x64)
+        run: >
+          dotnet publish .\Acestrap\Acestrap.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:CommitHash=${{ github.sha }}
+          -p:CommitRef=${{ github.ref_type }}/${{ github.ref_name }}
 
-    - name: Upload Artifact
-      id: upload-artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: Acestrap (Release) (${{ github.sha }})
-        path: .\Acestrap\bin\Release\net6.0-windows\win-x64\publish\*
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Acestrap-x64
+          path: .\Acestrap\bin\Release\net6.0-windows\win-x64\publish\Acestrap.exe
 
   release:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
 
     steps:
-      - name: Sign and download artifact
-        uses: signpath/github-action-submit-signing-request@v2.0
+      - uses: actions/download-artifact@v4
         with:
-          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-          organization-id: '107b3de5-057b-42fc-a985-3546e4261775'
-          project-slug: 'acestrap'
-          signing-policy-slug: 'release-signing'
-          artifact-configuration-slug: 'github-ci'
-          github-artifact-id: '${{ needs.build.outputs.artifact-id }}'
-          wait-for-completion: true
-          output-artifact-directory: 'release'
+          name: Acestrap-x64
+          path: release
 
-      - name: Rename binaries
-        run: mv release/Acestrap.exe Acestrap-${{ github.ref_name }}.exe
+      - name: Rename
+        run: Move-Item release/Acestrap.exe "release/Acestrap-x64.exe"
 
-      - name: Create release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          draft: true
-          files: Acestrap-${{ github.ref_name }}.exe
+          files: release/Acestrap-x64.exe
           name: Acestrap ${{ github.ref_name }}
-
-  release-test:
-    needs: build
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/release-test')
-
-    steps:
-      - name: Sign and download artifact
-        uses: signpath/github-action-submit-signing-request@v2.0
-        with:
-          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-          organization-id: '107b3de5-057b-42fc-a985-3546e4261775'
-          project-slug: 'acestrap'
-          signing-policy-slug: 'release-signing'
-          artifact-configuration-slug: 'github-ci'
-          github-artifact-id: '${{ needs.build.outputs.artifact-id }}'
-          wait-for-completion: true
-          output-artifact-directory: 'release'
-
-      - name: Rename binaries
-        run: mv release/Acestrap.exe Acestrap-${{ github.ref_name }}.exe
-
-      - name: Create release
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          files: Acestrap-${{ github.ref_name }}.exe
-          name: Acestrap ${{ github.ref_name }}
+          generate_release_notes: true
+          draft: false

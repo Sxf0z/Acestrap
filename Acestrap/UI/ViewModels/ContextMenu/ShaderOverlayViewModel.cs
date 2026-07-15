@@ -8,7 +8,7 @@ namespace Acestrap.UI.ViewModels.ContextMenu
     public class ShaderOverlayViewModel : NotifyPropertyChangedViewModel
     {
         private RealtimeShaderMode _mode = RealtimeShaderService.CurrentMode;
-        private string _statusText = "Pick Glossy Refraction and press Start for real glass/refraction.";
+        private string _statusText = "Pick Glossy Reflections or Soft Ray-Trace Look, then Start.";
 
         public string GpuSummary
         {
@@ -50,7 +50,7 @@ namespace Acestrap.UI.ViewModels.ContextMenu
             RealtimeShaderService.SetMode(SelectedMode);
             App.Settings.Prop.ActiveRealtimeShaderMode = SelectedMode.ToString();
             try { App.Settings.Save(); } catch { /* ignore */ }
-            StatusText = $"Live: {SelectedMode} (refraction + gloss + bloom).";
+            StatusText = $"Live: {SelectedMode} (SSR + gloss + bloom + soft shadows).";
         }
 
         private void Stop()

@@ -1,4 +1,5 @@
-﻿using Acestrap.Enums;
+﻿using System.Windows;
+using Acestrap.Enums;
 using Acestrap.Integrations;
 using Acestrap.UI.Elements.About;
 using Acestrap.UI.Elements.ContextMenu;
@@ -123,7 +124,12 @@ namespace Acestrap.UI
             if (_disposing)
                 return;
 
-            _shaderOverlay ??= new ShaderOverlayWindow();
+            // Recreate if the user closed the window (cannot Show a closed Window)
+            if (_shaderOverlay is null)
+            {
+                _shaderOverlay = new ShaderOverlayWindow();
+                _shaderOverlay.Closed += (_, _) => _shaderOverlay = null;
+            }
 
             if (_shaderOverlay.IsVisible)
                 _shaderOverlay.Hide();
