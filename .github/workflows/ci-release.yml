@@ -59,7 +59,7 @@ jobs:
         run: Move-Item release/Acestrap.exe "release/Acestrap-x64.exe"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release/Acestrap-x64.exe
           name: Acestrap ${{ github.ref_name }}
