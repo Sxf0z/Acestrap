@@ -7,11 +7,11 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>True</UseWindowsForms>
     <ApplicationIcon>Acestrap.ico</ApplicationIcon>
-    <AssemblyName>Acestrap</AssemblyName>
+    <AssemblyName>IDK-Strap</AssemblyName>
     <RootNamespace>Acestrap</RootNamespace>
-    <Product>Acestrap</Product>
-    <AssemblyTitle>Acestrap</AssemblyTitle>
-    <AssemblyDescription>An alternative bootstrapper for Roblox (fork of Bloxstrap)</AssemblyDescription>
+    <Product>IDK-Strap</Product>
+    <AssemblyTitle>IDK-Strap</AssemblyTitle>
+    <AssemblyDescription>An alternative bootstrapper for Roblox (fork of Acestrap &amp; Bloxstrap)</AssemblyDescription>
     <Version>2.12.0</Version>
     <FileVersion>2.12.0</FileVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
